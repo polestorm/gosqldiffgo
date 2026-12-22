@@ -62,6 +62,7 @@ type Pair struct {
 	Dir      string
 	OldSQL   string
 	NewSQL   string
+	DataSQL  string // rows for the old schema, as INSERT statements
 	Old, New *schema.Schema
 }
 
@@ -81,6 +82,9 @@ func Pairs(t testing.TB, root string) []Pair {
 		p := Pair{Name: e.Name(), Dir: filepath.Join(root, e.Name())}
 		p.OldSQL, p.Old = read(t, filepath.Join(p.Dir, "old.sql"))
 		p.NewSQL, p.New = read(t, filepath.Join(p.Dir, "new.sql"))
+		if data, err := os.ReadFile(filepath.Join(p.Dir, "data.sql")); err == nil {
+			p.DataSQL = string(data)
+		}
 		out = append(out, p)
 	}
 	sort.Slice(out, func(i, j int) bool { return out[i].Name < out[j].Name })

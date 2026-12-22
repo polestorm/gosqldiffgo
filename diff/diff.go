@@ -409,6 +409,10 @@ func (c *comparer) table(o, n *schema.Table) {
 			continue
 		}
 		nx := n.Index(ox.Name)
+		if nx == nil && c.engine == schema.MySQL && backsForeignKey(n, ox) {
+			// MySQL sam zakłada indeks pod klucz obcy i nie pozwala go usunąć, póki klucz jest
+			continue
+		}
 		if nx == nil || plainUnique(nx) {
 			ch := base(IndexDrop, Safe, ox.Name, "an index holds no data of its own")
 			ch.OldIndex, ch.Old = ox, ox.Describe()
@@ -623,6 +627,19 @@ func isWord(c byte) bool {
 func castWord(s string) bool {
 	for _, w := range []string{"varying", "precision", "without", "with", "time", "zone"} {
 		if len(s) >= len(w) && strings.EqualFold(s[:len(w)], w) && (len(s) == len(w) || !isWord(s[len(w)])) {
+			return true
+		}
+	}
+	return false
+}
+
+// backsForeignKey: indeks nieunikalny na dokładnie tych kolumnach, na których tabela ma klucz obcy.
+func backsForeignKey(t *schema.Table, x *schema.Index) bool {
+	if x.Unique || x.Expr != "" {
+		return false
+	}
+	for _, f := range t.ForeignKeys {
+		if schema.SameColumns(f.Columns, x.Columns) {
 			return true
 		}
 	}

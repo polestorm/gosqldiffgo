@@ -12,3 +12,4 @@ Status: przyjęte
 | DIFF-004 | Schemat porównany z samym sobą nie daje zmian: także zapisany inaczej (wielkość liter, kolejność i nazwy ograniczeń, zapis typu i wartości domyślnej) i także po przeniesieniu na inny silnik. |
 | DIFF-005 | Kolejność zmian jest ustalona (tabele w kolejności nowego schematu, usunięte na końcu; w tabeli kolumny, klucz, `unique`, `check`, klucze obce, indeksy), a dwa przebiegi dają ten sam tekst bajt w bajt. |
 | DIFF-006 | Nazwy ograniczeń nie są porównywane; `unique` jako ograniczenie i jako zwykły indeks unikalny to to samo; `check` porównujemy po treści sprowadzonej przez `NormalizeExpr`, a z `Options.CheckByName` po nazwie. |
+| DIFF-007 | `Result.Patch` daje schemat, który powstaje ze starego po wykonaniu wybranych zmian: ze wszystkimi zmianami jest równy nowemu, bez żadnej staremu. Służy do sprawdzenia skryptu, który części zmian nie wykonuje. |

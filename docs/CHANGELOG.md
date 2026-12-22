@@ -12,3 +12,12 @@ Versions follow semantic versioning. In 0.x the API may change; an incompatible 
   it skips; the Chinook and Sakila scripts as its corpus.
 - 2026-12-23: package `diff`: the list of changes between two schemas, each with a code and a class (safe, data,
   destructive); thirteen pairs of schemas with golden lists for the three engines.
+- 2026-12-23: package `ddl`: `Create` writes a schema and `Alter` writes the script for a list of changes, for
+  PostgreSQL, MySQL and SQLite (with a table rebuild where `ALTER TABLE` is not enough); destructive changes are
+  comments unless allowed. `diff.Result.Patch` gives the schema a partial script leads to.
+- 2026-12-23: package `livedb`: `Read` reads the schema of a live database through `database/sql`, `Apply` runs
+  a script on one connection and rolls back on failure. `tools/enginetest` proves both on SQLite; the MySQL and
+  PostgreSQL tests there wait for a connection in the environment and have not been run yet.
+- 2026-12-23: `schema.Normalize` (what an engine does on its own: primary key columns, the SQLite row number);
+  `schema.Resolve` drops default expressions, expression indexes and checks with casts written for another
+  engine, and renames indexes whose names collide where the engine needs them unique in the schema.

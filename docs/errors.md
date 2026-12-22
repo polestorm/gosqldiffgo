@@ -77,3 +77,24 @@ here is the usual one; where it depends on the definition, the rule is in the co
 | `change.index-add` | safe; data for a unique index with a condition or an expression | a new index |
 | `change.index-drop` | safe | an index is removed |
 | `change.index-change` | safe; data when the index becomes unique | an index with the same name has another definition |
+
+## Errors of the script writer (package `ddl`)
+
+`ddl.Alter` returns them as `*ddl.Error`.
+
+| Code | Meaning |
+|---|---|
+| `ddl.no-engine` | the list of changes names no engine, so there is no dialect to write the script in |
+
+## Errors of the live database (package `livedb`)
+
+`livedb.Read` and `livedb.Apply` return them as `*livedb.Error`, with the query or statement and the error of
+the driver.
+
+| Code | Meaning |
+|---|---|
+| `livedb.engine` | the engine is not `sqlite`, `mysql` or `postgresql` |
+| `livedb.query` | a query that reads the schema failed |
+| `livedb.read` | the definitions the engine gave could not be read as a schema |
+| `livedb.exec` | a statement of the script failed; the transaction of the script was rolled back (MySQL has none) |
+| `livedb.verify` | a verification query of the script returned rows (SQLite: a broken foreign key after a table rebuild); the transaction was rolled back |

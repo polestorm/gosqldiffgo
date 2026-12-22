@@ -219,3 +219,48 @@ func TestNormalize(t *testing.T) {
 		t.Error("SameDefault is wrong")
 	}
 }
+
+// TestPatch: stary schemat po zastosowaniu wszystkich zmian jest równy nowemu, a po zastosowaniu tylko
+// bezpiecznych różni się od nowego dokładnie pozostałymi zmianami. To sprawdza, że lista zmian jest pełna.
+// REQ: DIFF-007
+func TestPatch(t *testing.T) {
+	check := func(name string, old, new *schema.Schema, e schema.Engine) {
+		res := Compare(old, new, Options{Engine: e})
+		if rest := Compare(res.Patch(nil), new, Options{Engine: e}); len(rest.Changes) != 0 {
+			t.Errorf("%s %s: after all changes the schema still differs:\n%s", name, e, rest)
+		}
+		safe := res.Patch(func(c *Change) bool { return c.Class == Safe })
+		rest := Compare(safe, new, Options{Engine: e})
+		if len(rest.Changes) != len(res.Changes)-res.Count(Safe) || rest.Count(Safe) != 0 {
+			t.Errorf("%s %s: after the safe changes %d remain, want %d:\n%s", name, e, len(rest.Changes), len(res.Changes)-res.Count(Safe), rest)
+		}
+		if before := res.Old.String(); before != Compare(old, new, Options{Engine: e}).Old.String() {
+			t.Errorf("%s %s: Patch changed the result", name, e)
+		}
+	}
+	for _, p := range testkit.Pairs(t, "../testdata/pairs") {
+		for _, e := range schema.Engines {
+			check(p.Name, p.Old, p.New, e)
+			check(p.Name+" reversed", p.New, p.Old, e)
+		}
+	}
+	// korpus: z jednego schematu w zupełnie inny
+	a := testkit.Corpus(t, "../sqlread/testdata", "chinook/sqlite", schema.SQLite)
+	b := testkit.Corpus(t, "../sqlread/testdata", "sakila/sqlite", schema.SQLite)
+	check("chinook to sakila", a, b, schema.SQLite)
+}
+
+// TestMySQLForeignKeyIndex: MySQL sam zakłada indeks pod klucz obcy; brak takiego indeksu w nowym schemacie nie
+// jest zmianą, dopóki klucz zostaje.
+// REQ: DIFF-006
+func TestMySQLForeignKeyIndex(t *testing.T) {
+	live := readSQL(t, "CREATE TABLE p (id int PRIMARY KEY); CREATE TABLE c (id int PRIMARY KEY, p_id int, KEY `fk` (`p_id`), CONSTRAINT `fk` FOREIGN KEY (`p_id`) REFERENCES `p` (`id`));", schema.MySQL)
+	file := readSQL(t, "CREATE TABLE p (id int PRIMARY KEY); CREATE TABLE c (id int PRIMARY KEY, p_id int, FOREIGN KEY (p_id) REFERENCES p (id));", schema.MySQL)
+	if res := Compare(live, file, Options{}); len(res.Changes) != 0 {
+		t.Errorf("the index of a foreign key:\n%s", res)
+	}
+	gone := readSQL(t, "CREATE TABLE p (id int PRIMARY KEY); CREATE TABLE c (id int PRIMARY KEY, p_id int);", schema.MySQL)
+	if res := Compare(live, gone, Options{}); len(res.Changes) != 2 {
+		t.Errorf("the key and its index dropped:\n%s", res)
+	}
+}

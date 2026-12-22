@@ -8,9 +8,9 @@ w `docs/testing.md`, kolumna „Stan” tutaj, wpis w `docs/CHANGELOG.md`, commi
 | 0 | Szkielet | testy układu i pokrycia wymagań w `internal/project` (wzór: goslogicgo), CI, pierwsze pliki `requirements/` | zrobione 2026-12-23 |
 | 1 | Model i czytnik skryptów | pakiet z modelem schematu i czytnikiem `CREATE TABLE`, `CREATE INDEX`, `ALTER TABLE … ADD CONSTRAINT` dla trzech dialektów; start od `goslogicgo/sqlimport`; lista pominiętych konstrukcji; korpus Chinook i Sakila | zrobione 2026-12-23 (pakiety `schema`, `sqlread`) |
 | 2 | Porównanie | lista zmian ze stałymi kodami i klasami, w ustalonej kolejności; wzorce w `testdata/` | zrobione 2026-12-23 (pakiet `diff`, 13 par w `testdata/pairs`) |
-| 3 | Skrypt dla PostgreSQL i MySQL | `ALTER` dla obu silników, kolejność z kluczami obcymi, zmiany niszczące jako komentarz | do zrobienia |
-| 4 | Skrypt dla SQLite | `ALTER` tam, gdzie wystarcza, przebudowa tabeli tam, gdzie nie; test, że dane przeżywają | do zrobienia |
-| 5 | Schemat z żywej bazy | odczyt z `sqlite_schema` / `information_schema` / katalogu przez `database/sql`; moduł `tools/` ze sterownikiem SQLite; test „załóż, zmień, odczytaj, porównaj” na SQLite, a na serwerach po zgodzie | do zrobienia |
+| 3 | Skrypt dla PostgreSQL i MySQL | `ALTER` dla obu silników, kolejność z kluczami obcymi, zmiany niszczące jako komentarz | zrobione 2026-12-23 (pakiet `ddl`; na serwerach nie uruchomiono, czeka na zgodę) |
+| 4 | Skrypt dla SQLite | `ALTER` tam, gdzie wystarcza, przebudowa tabeli tam, gdzie nie; test, że dane przeżywają | zrobione 2026-12-23 (dowód na SQLite 3.53.3 w `tools/enginetest`) |
+| 5 | Schemat z żywej bazy | odczyt z `sqlite_schema` / `information_schema` / katalogu przez `database/sql`; moduł `tools/` ze sterownikiem SQLite; test „załóż, zmień, odczytaj, porównaj” na SQLite, a na serwerach po zgodzie | zrobione 2026-12-23 (pakiet `livedb`, `tools/enginetest`); testy serwerowe napisane, nieuruchomione |
 | 6 | Raport | XML z XSD w repozytorium, te same dane jako struktury Go; test z `goxsdgo` | do zrobienia |
 | 7 | Polecenie | `cmd/sqldiff`: dwa pliki albo plik i baza, wynik jako skrypt, lista albo raport | do zrobienia |
 | 8 | Wrogie wejście | limity, fuzzery, pierwsza kampania przez `fuzzboard submit` | do zrobienia |

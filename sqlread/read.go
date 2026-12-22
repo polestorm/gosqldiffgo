@@ -905,7 +905,7 @@ func (r *reader) defaultValue(c *schema.Column) {
 			depth++
 		} else if tk.sign(")") {
 			depth--
-		} else if depth == 0 && r.i > start && tk.kind == 'w' && columnWord(tk.text) && !tk.is("null") {
+		} else if depth == 0 && r.i > start && tk.kind == 'w' && columnWord(tk.text) && !tk.is("null") && !r.toks[r.i-1].sign("::") {
 			// „with time zone” w rzutowaniu należy do wartości; „as” i „on” już nie
 			break
 		}
@@ -976,6 +976,13 @@ func (r *reader) parseDefault(c *schema.Column, expr []token) *schema.Default {
 				return &schema.Default{Kind: schema.DefaultBool, Text: "true"}
 			case "0", "f", "false", "n", "no":
 				return &schema.Default{Kind: schema.DefaultBool, Text: "false"}
+			}
+		}
+		switch c.Type.Kind {
+		case schema.Integer, schema.Decimal, schema.Float:
+			// MySQL podaje wartość domyślną liczby w apostrofach ('0.00')
+			if plainNumber(first.text) {
+				return &schema.Default{Kind: schema.DefaultNumber, Text: first.text}
 			}
 		}
 		return &schema.Default{Kind: schema.DefaultText, Text: first.text}
@@ -1193,7 +1200,7 @@ func (r *reader) finish() {
 		}
 	}
 	for _, t := range s.Tables {
-		FinishTable(r.engine, t)
+		schema.Normalize(r.engine, t)
 	}
 	var kinds []string
 	for k := range r.skipped {
@@ -1214,26 +1221,17 @@ func (r *reader) finish() {
 	}
 }
 
-// FinishTable applies what an engine does on its own to a table read from its DDL: the columns of the primary
-// key cannot be empty in MySQL and PostgreSQL, and in SQLite a single INTEGER PRIMARY KEY column is the row
-// number, which the database gives.
-func FinishTable(engine schema.Engine, t *schema.Table) {
-	if t.PrimaryKey == nil {
-		return
+// plainNumber: liczba dziesiętna ze znakiem albo bez, bez wykładnika.
+func plainNumber(s string) bool {
+	s = strings.TrimLeft(s, "+-")
+	whole, frac, dot := strings.Cut(s, ".")
+	if whole == "" || dot && frac == "" {
+		return false
 	}
-	if engine == schema.SQLite {
-		rowid := !strings.Contains(strings.ToLower(t.Options), "without rowid")
-		if len(t.PrimaryKey.Columns) == 1 && rowid {
-			if c := t.Column(t.PrimaryKey.Columns[0]); c != nil && c.Type.Native == "integer" {
-				c.Auto = true
-				c.NotNull = true
-			}
-		}
-		return
-	}
-	for _, name := range t.PrimaryKey.Columns {
-		if c := t.Column(name); c != nil {
-			c.NotNull = true
+	for _, r := range whole + frac {
+		if r < '0' || r > '9' {
+			return false
 		}
 	}
+	return true
 }

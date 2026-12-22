@@ -28,7 +28,10 @@ Data: 2026-12-23. Każdy punkt jest trzymany w jednym miejscu kodu (podanym w na
    `ON UPDATE`, wyrażenie kolumny liczonej), `Table.Options` (`WITHOUT ROWID`, `STRICT`, `ENGINE=`),
    `Index.Extra` (`WHERE`), wyzwalacze SQLite (`Table.Attached`). Są zapisywane z powrotem dla tego samego
    silnika i **nie są porównywane**: sama ich zmiana nie daje zmiany na liście, a gdy kolumna albo tabela jest
-   przepisywana, obowiązuje to, co ma nowy schemat.
+   przepisywana, obowiązuje to, co ma nowy schemat, **a gdy nowy schemat o atrybucie milczy, zostaje wartość ze
+   starego** (`inherit` w `ddl/alter.go`). Powód: nowy schemat bywa budowany w kodzie i nie zna np. `COLLATE`
+   ani wyzwalaczy; przepisanie kolumny nie może ich po cichu zdjąć. Skutek: atrybutu spoza modelu nie da się
+   tą biblioteką usunąć (pytanie otwarte 11).
 7. **Czytnik jest nowy, wierny schematowi**, nie przeróbką `sqlimport`: tamten upraszczał do sześciu typów
    slogic, tu zostają typy rodzime, nazwy ograniczeń, klucze obce z kilku kolumn, `on update`, indeksy
    z wyrażeniem. Z `sqlimport` pochodzi sposób dzielenia skryptu na polecenia i rozpoznawania silnika.
@@ -51,3 +54,46 @@ Data: 2026-12-23. Każdy punkt jest trzymany w jednym miejscu kodu (podanym w na
 12. **Ocena zmiany typu** jest w jednej funkcji `diff.TypeChange` i patrzy na opis neutralny: szerzej to
     `safe`, węższa liczba to `data`, obcięty tekst, utracony ułamek albo konwersja, której może nie być, to
     `destructive` (ADR 0001 pkt 4).
+13. **Skrypt to lista poleceń, nie tekst** (`ddl.Script`): każde polecenie ma rodzaj (zwykłe, początek
+    i koniec transakcji, `PRAGMA`, sprawdzenie), klasę, listę zmian, które wykonuje, i znacznik „wyłączone”.
+    Tekst skryptu (`String`) powstaje z tej listy; `livedb.Apply` wykonuje listę. Dzięki temu program może
+    wykonać skrypt sam i wie, które polecenie zawiodło.
+14. **Zmiany niszczące są w skrypcie komentarzem** (ADR 0001 pkt 6), dopóki wywołujący nie ustawi
+    `Options.Destructive`; `Options.SafeOnly` wyłącza także zmiany klasy `data`. Co skrypt z wyłączeniami
+    zostawia w bazie, mówi `diff.Result.Patch`; tym samym sprawdzają to testy na silniku.
+15. **PostgreSQL**: jedna transakcja; kolejność: zdjęcie kluczy obcych, indeksów i ograniczeń, nowe tabele,
+    zmiany kolumn, usunięcie kolumn, klucze i `check`, indeksy, klucze obce, usunięcie tabel. Klucz obcy, który
+    się nie zmienia, jest zdejmowany i zakładany ponownie, gdy zmienia się typ jego kolumny albo klucz, na
+    który wskazuje. Zmiana typu, która nie jest poszerzeniem, dostaje `USING kolumna::typ`. Nazwy ograniczeń
+    bierzemy ze starego schematu; gdy ich nie podaje, przyjmujemy nazwę domyślną silnika (`t_pkey`,
+    `t_kol_key`, `t_kol_fkey`, `t_check`) i piszemy o tym uwagę.
+16. **MySQL**: jedna zmiana `ALTER TABLE` na tabelę (kolumny przez `MODIFY COLUMN` z pełną definicją), klucze
+    obce osobno przed i po. Transakcji nie ma, bo MySQL kończy ją przy każdej zmianie schematu; skrypt mówi
+    to w uwadze. Indeks, który MySQL sam założył pod klucz obcy, nie jest zmianą, dopóki klucz zostaje
+    (`diff`, tylko dla silnika MySQL).
+17. **SQLite**: `ADD COLUMN`, `DROP COLUMN` i polecenia indeksów tam, gdzie silnik je przyjmuje; poza tym
+    przebudowa tabeli według procedury z dokumentacji SQLite (nowa tabela `gosqldiff_new_<nazwa>`, kopia
+    wierszy, usunięcie starej, zmiana nazwy, indeksy i wyzwalacze od nowa), w jednej transakcji, z
+    `PRAGMA foreign_keys=OFF` przed nią, `PRAGMA foreign_key_check` przed jej końcem i `PRAGMA
+    legacy_alter_table=ON` na czas przebudowy. To ostatnie wyszło z testu na silniku (2026-12-23, SQLite
+    3.53.3): bez niego `RENAME` odmawia, gdy widok odwołuje się do tabeli, której przez chwilę nie ma.
+    `ALTER TABLE … ALTER COLUMN … SET/DROP NOT NULL` (SQLite 3.53.0, 2026-04-09) nie używamy w v0.1: baza
+    odbiorcy może mieć starszy silnik, a przebudowa działa wszędzie (pytanie otwarte 12).
+18. **Schemat z żywej bazy czytamy tak, jak silnik sam go zapisuje**, i tym samym czytnikiem co skrypty:
+    SQLite z kolumny `sql` w `sqlite_master`, MySQL z `SHOW CREATE TABLE`, PostgreSQL z definicji, które
+    daje katalog (`format_type`, `pg_get_expr`, `pg_get_constraintdef`, `pg_get_indexdef`), złożonych w skrypt
+    postaci `pg_dump`. Jedna droga odczytu zamiast dwóch: baza i skrypt, z którego powstała, dają ten sam
+    schemat z konstrukcji, a nie z uzgadniania dwóch czytników. Cena: odczyt zależy od zapisu definicji przez
+    serwer; wersje serwerów, na których to sprawdzono, poda `docs/testing.md` po zgodzie właściciela.
+19. **Zakres odczytu**: SQLite baza `main`, MySQL bieżąca baza (`DATABASE()`), PostgreSQL bieżący schemat
+    (`current_schema()`). Inne schematy i bazy dołączone to wersja późniejsza.
+20. **`livedb.Apply` pracuje na jednym połączeniu** (`*sql.Conn`; `ApplyDB` bierze je z puli), bo skrypt sam
+    otwiera transakcję i w SQLite przełącza klucze obce, a to są ustawienia połączenia. Po błędzie wycofuje
+    transakcję i przywraca ustawienia, które zmienił; połączeniu, które pracowało bez kluczy obcych, ich nie
+    włącza.
+21. **Sterowniki są tylko w module `tools/enginetest`** (`modernc.org/sqlite` v1.56.0 w czystym Go,
+    `github.com/go-sql-driver/mysql` v1.11.0, `github.com/jackc/pgx/v5` v5.13.0; przypięte, w `NOTICE`).
+    Biblioteka zna tylko `database/sql`.
+22. **`schema.Resolve` przy przenoszeniu na inny silnik odrzuca to, czego tamten nie wykona**: wyrażenie jako
+    wartość domyślną, indeks na wyrażeniu albo z warunkiem, `check` z rzutowaniem `::`; a nazwę indeksu, która
+    w SQLite i PostgreSQL musi być jedna na schemat, uzupełnia nazwą tabeli. Każdy taki przypadek to uwaga.

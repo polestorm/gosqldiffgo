@@ -16,3 +16,10 @@ Test data (not part of the library; used only by the tests):
   Sakila Sample Database, Copyright (c) 2006, MySQL AB (BSD License), in the ports of
   https://github.com/jOOQ/sakila, Copyright (c) 2021, jOOQ Object Oriented Querying (BSD 2-Clause License)
   in sqlread/testdata/sakila (licence text: LICENSE there)
+
+The library itself has no dependencies. The test module tools/enginetest, which is not part of the library,
+uses these database drivers (pinned in its go.mod):
+
+  modernc.org/sqlite (BSD 3-Clause License)
+  github.com/go-sql-driver/mysql (Mozilla Public License 2.0)
+  github.com/jackc/pgx/v5 (MIT License)

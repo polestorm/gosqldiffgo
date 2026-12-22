@@ -539,7 +539,8 @@ func SameType(engine Engine, a, b Type) bool {
 // two schemas from different sources can be compared and written for that engine. A column that already has a
 // native type of that engine keeps it; any other gets the type NativeFor gives for its neutral description.
 // What is written in the syntax of another engine and cannot be carried over (Extra, Options, attached
-// objects) is dropped; the notes say what was changed or lost, in the order of the schema.
+// objects, default expressions, indexes on expressions, checks with casts) is dropped; the notes say what was
+// changed or lost, in the order of the schema.
 func Resolve(s *Schema, engine Engine) (*Schema, []string) {
 	out := s.Clone()
 	var notes []string
@@ -555,9 +556,19 @@ func Resolve(s *Schema, engine Engine) (*Schema, []string) {
 				notes = append(notes, "table "+t.Name+": attached objects written for "+string(s.Engine)+" are not carried over")
 				t.Attached = nil
 			}
+			kept := t.Indexes[:0]
 			for _, x := range t.Indexes {
-				x.Extra = ""
+				if x.Expr != "" {
+					notes = append(notes, "table "+t.Name+": the index "+x.Name+" is written for "+string(s.Engine)+" ("+x.Expr+") and is not carried over")
+					continue
+				}
+				if x.Using != "" || x.Extra != "" {
+					notes = append(notes, "table "+t.Name+": the index "+x.Name+" becomes a plain index")
+				}
+				x.Extra, x.Using = "", ""
+				kept = append(kept, x)
 			}
+			t.Indexes = kept
 		}
 		for _, c := range t.Columns {
 			if foreign {
@@ -566,8 +577,12 @@ func Resolve(s *Schema, engine Engine) (*Schema, []string) {
 					notes = append(notes, "column "+t.Name+"."+c.Name+": the computed column becomes an ordinary one")
 					c.Generated = false
 				}
+				if c.Default != nil && (c.Default.Kind == DefaultNow || c.Default.Kind == DefaultToday || c.Default.Kind == DefaultTime) {
+					c.Default.Text = "" // zapis innego silnika; pisarz użyje własnego
+				}
 				if c.Default != nil && c.Default.Kind == DefaultExpression {
-					notes = append(notes, "column "+t.Name+"."+c.Name+": the default expression is carried over as written for "+string(s.Engine))
+					notes = append(notes, "column "+t.Name+"."+c.Name+": the default expression "+c.Default.Text+" is written for "+string(s.Engine)+" and is not carried over")
+					c.Default = nil
 				}
 			}
 			if !foreign && c.Type.Native != "" {
@@ -589,9 +604,65 @@ func Resolve(s *Schema, engine Engine) (*Schema, []string) {
 				c.Type = ParseNative(engine, "integer")
 			}
 		}
+		Normalize(engine, t)
 		if foreign && len(t.Checks) > 0 {
-			notes = append(notes, "table "+t.Name+": check expressions are carried over as written for "+string(s.Engine))
+			kept := t.Checks[:0]
+			for _, k := range t.Checks {
+				if strings.Contains(k.Expr, "::") {
+					notes = append(notes, "table "+t.Name+": the check ("+k.Expr+") is written for "+string(s.Engine)+" and is not carried over")
+					continue
+				}
+				kept = append(kept, k)
+			}
+			t.Checks = kept
+			if len(kept) > 0 {
+				notes = append(notes, "table "+t.Name+": check expressions are carried over as written for "+string(s.Engine))
+			}
+		}
+	}
+	if engine != MySQL {
+		// w SQLite i PostgreSQL nazwa indeksu jest jedna na cały schemat, w MySQL na tabelę
+		seen := map[string]bool{}
+		for _, t := range out.Tables {
+			for _, x := range t.Indexes {
+				name := x.Name
+				for n := 2; seen[Fold(x.Name)]; n++ {
+					x.Name = t.Name + "_" + name
+					if n > 2 {
+						x.Name += "_" + strconv.Itoa(n)
+					}
+				}
+				if x.Name != name {
+					notes = append(notes, "table "+t.Name+": the index "+name+" is named "+x.Name+", because "+string(engine)+" needs index names that differ in the whole schema")
+				}
+				seen[Fold(x.Name)] = true
+			}
 		}
 	}
 	return out, notes
+}
+
+// Normalize applies to a table what the engine does on its own, so that a schema from any source says what the
+// database will hold: in MySQL and PostgreSQL the columns of the primary key cannot be empty, and in SQLite a
+// single primary key column declared INTEGER is the row number, which the database gives (unless the table is
+// WITHOUT ROWID).
+func Normalize(engine Engine, t *Table) {
+	if t.PrimaryKey == nil {
+		return
+	}
+	if engine == SQLite {
+		rowid := !strings.Contains(strings.ToLower(t.Options), "without rowid")
+		if len(t.PrimaryKey.Columns) == 1 && rowid {
+			if c := t.Column(t.PrimaryKey.Columns[0]); c != nil && c.Type.Native == "integer" {
+				c.Auto = true
+				c.NotNull = true
+			}
+		}
+		return
+	}
+	for _, name := range t.PrimaryKey.Columns {
+		if c := t.Column(name); c != nil {
+			c.NotNull = true
+		}
+	}
 }
