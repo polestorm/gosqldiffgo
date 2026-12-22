@@ -13,3 +13,5 @@ Pytania, których sesja nie rozstrzyga sama. Przy każdym stoi, co przyjęto tym
 | 7 | MariaDB jako czwarty cel. | Poza zakresem. |
 | 8 | Zdalne repozytorium na GitHubie (prywatne) i pierwszy push. | Tylko commity lokalne. |
 | 9 | Przeniesienie czytnika i pisania DDL z goslogicgo tutaj: kiedy goslogicgo ma przejść na tę bibliotekę (wymaga wydanego, podpisanego tagu)? | Po v0.1.0; do tego czasu goslogicgo ma własną kopię. |
+| 10 | Warunki `check` odczytane z MySQL i PostgreSQL są przepisane przez serwer (nawiasy, rzutowania, `in` jako `= ANY`). Czy przy porównaniu z żywą bazą ufać nazwie ograniczenia? | Domyślnie porównujemy treść po uproszczeniu (ADR 0002 pkt 11); wywołujący może włączyć `diff.Options.CheckByName`. Bez zgody na testy na serwerach (pytanie 1) nie da się sprawdzić, ile fałszywych różnic zostaje. |
+| 11 | Atrybuty spoza modelu (`COLLATE`, komentarze, `ON UPDATE`, opcje tabeli, warunek indeksu częściowego w PostgreSQL i MySQL) są zachowywane, ale ich zmiana nie trafia na listę zmian. Czy któreś mają wejść do modelu w v0.1? | Nie wchodzą (ADR 0002 pkt 6); README mówi o tym wprost. |

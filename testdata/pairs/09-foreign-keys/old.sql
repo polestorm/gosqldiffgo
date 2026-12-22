@@ -1,0 +1,9 @@
+CREATE TABLE author (id INTEGER PRIMARY KEY, name VARCHAR(80));
+CREATE TABLE publisher (id INTEGER PRIMARY KEY, name VARCHAR(80));
+CREATE TABLE book (
+  id INTEGER PRIMARY KEY,
+  author_id INTEGER REFERENCES author (id),
+  publisher_id INTEGER,
+  editor_id INTEGER REFERENCES author (id) ON DELETE SET NULL,
+  title VARCHAR(120)
+);

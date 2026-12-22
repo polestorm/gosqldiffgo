@@ -116,7 +116,7 @@ func TestDependencies(t *testing.T) {
 	}
 }
 
-// libraryFiles woła fn dla każdego pliku biblioteki: bez testów, internal/project, cmd/, tools/ i testdata.
+// libraryFiles woła fn dla każdego pliku biblioteki: bez testów, internal/ (pomoce testów), cmd/, tools/ i testdata.
 func libraryFiles(t *testing.T, fn func(path string)) {
 	n := 0
 	filepath.WalkDir(".", func(p string, d fs.DirEntry, err error) error {
@@ -125,7 +125,7 @@ func libraryFiles(t *testing.T, fn func(path string)) {
 		}
 		if d.IsDir() {
 			if p == "out" || p == "tools" || p == "cmd" || p == "examples" || p == "testdata" ||
-				strings.HasSuffix(p, "/testdata") || p == filepath.Join("internal", "project") ||
+				strings.HasSuffix(p, "/testdata") || p == "internal" ||
 				(strings.HasPrefix(d.Name(), ".") && p != ".") {
 				return filepath.SkipDir
 			}

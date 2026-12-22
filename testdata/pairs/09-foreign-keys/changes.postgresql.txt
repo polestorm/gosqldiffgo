@@ -1,0 +1,5 @@
+data change.foreign-key-change book.(author_id) -> author: (author_id) references author (id) -> (author_id) references author (id) on delete cascade
+safe change.foreign-key-drop book.(editor_id) -> author: (editor_id) references author (id) on delete set null
+data change.foreign-key-add book.(publisher_id) -> publisher: (publisher_id) references publisher (id)
+safe change.table-add chicken: 2 columns
+safe change.table-add egg: 2 columns

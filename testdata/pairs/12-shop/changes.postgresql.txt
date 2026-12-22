@@ -1,0 +1,18 @@
+safe change.column-add customer.email: text(120) [character varying(120)]
+safe change.column-add customer.vip: boolean [boolean] not null default false
+destructive change.column-drop customer.phone: text(20) [character varying(20)]
+safe change.column-type customer.code: text(10) [character varying(10)] -> text(16) [character varying(16)]
+safe change.column-type customer.name: text(80) [character varying(80)] -> text(120) [character varying(120)]
+safe change.table-add product: 3 columns
+safe change.column-type orders.customer_code: text(10) [character varying(10)] -> text(16) [character varying(16)]
+safe change.column-type orders.made: date [date] -> datetime [timestamp without time zone]
+safe change.column-type orders.total: decimal(10,2) [numeric(10,2)] -> decimal(12,2) [numeric(12,2)]
+safe change.column-type orders.note: text(200) [character varying(200)] -> text [text]
+data change.check-add orders.(total >= 0): (total >= 0)
+safe change.index-add orders.orders_customer: orders_customer (customer_code)
+safe change.column-add order_line.product_id: integer64 [bigint]
+destructive change.column-drop order_line.product: text(80) [character varying(80)] not null
+data change.column-type order_line.qty: integer64 [bigint] -> decimal(10,3) [numeric(10,3)]
+data change.foreign-key-add order_line.(product_id) -> product: (product_id) references product (id)
+--- notes
+new schema: table orders: check expressions are carried over as written for sqlite

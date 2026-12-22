@@ -1,0 +1,3 @@
+safe change.table-add invoice: 6 columns
+--- notes
+new schema: table invoice: check expressions are carried over as written for sqlite

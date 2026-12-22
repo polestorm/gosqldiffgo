@@ -10,3 +10,4 @@ Plik wymagań ma status `szkic` albo `przyjęte`; tylko przyjęte muszą mieć t
 | `SAFE` | `safety.md` | zależności, importy, wrogie wejście | 0, 8 | przyjęte |
 | `MOD` | `model.md` | model schematu i typy trzech silników | 1 | przyjęte |
 | `READ` | `read.md` | czytnik skryptów | 1 | przyjęte |
+| `DIFF` | `diff.md` | lista zmian, kody, klasy | 2 | przyjęte |

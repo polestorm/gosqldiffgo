@@ -1,0 +1,9 @@
+CREATE TABLE account (
+  id INTEGER PRIMARY KEY,
+  email VARCHAR(120),
+  nick VARCHAR(40) NOT NULL,
+  status VARCHAR(10) DEFAULT 'new',
+  credit DECIMAL(10,2) DEFAULT 0,
+  level INTEGER DEFAULT 1,
+  seen DATETIME
+);

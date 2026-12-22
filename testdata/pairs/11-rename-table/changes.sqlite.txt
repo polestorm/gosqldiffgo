@@ -1,0 +1,2 @@
+safe change.table-add customer: 3 columns (possibly renamed: client)
+destructive change.table-drop client: 3 columns (possibly renamed: customer)

@@ -10,3 +10,5 @@ Versions follow semantic versioning. In 0.x the API may change; an incompatible 
   (`ParseNative`, `NativeFor`, `SameType`, `Resolve`), `Validate`.
 - 2026-12-23: package `sqlread`: the reader of scripts for SQLite, MySQL and PostgreSQL, with notes on everything
   it skips; the Chinook and Sakila scripts as its corpus.
+- 2026-12-23: package `diff`: the list of changes between two schemas, each with a code and a class (safe, data,
+  destructive); thirteen pairs of schemas with golden lists for the three engines.

@@ -45,3 +45,35 @@ script builds.
 | `note.assumed` | the engine was not given and could not be detected; the script was read as SQLite |
 | `note.duplicate` | a table, a column, an index or a primary key is defined twice; the first one stays |
 | `note.invalid` | the schema the script describes is not consistent (the text is that of the `schema.` error) |
+
+## Changes (package `diff`)
+
+Every change has one of these codes and a class: `safe` (nothing is lost and the change cannot fail because of
+the data), `data` (whether it succeeds depends on the rows) or `destructive` (data is lost). The class given
+here is the usual one; where it depends on the definition, the rule is in the column.
+
+| Code | Class | Meaning |
+|---|---|---|
+| `change.table-add` | safe | a new table |
+| `change.table-drop` | destructive | a table is removed |
+| `change.column-add` | safe; data when the column may not be empty, has no default and is not filled by the database | a new column |
+| `change.column-drop` | destructive | a column is removed |
+| `change.column-type` | by `diff.TypeChange`: wider is safe, narrower numbers are data, cut text, a lost fraction or a conversion that may not exist are destructive | the type of a column changed |
+| `change.column-not-null` | data | the column may no longer be empty |
+| `change.column-nullable` | safe | the column may now be empty |
+| `change.column-default` | safe | the default value was set, changed or removed |
+| `change.column-auto` | data when switched on, safe when switched off | numbering by the database |
+| `change.column-generated` | destructive when an ordinary column becomes computed, data in the other direction | computed column |
+| `change.primary-key-add` | data | the table gets a primary key |
+| `change.primary-key-drop` | safe | the primary key is removed |
+| `change.primary-key-change` | data | the primary key has other columns |
+| `change.unique-add` | data | a unique constraint or a plain unique index is new |
+| `change.unique-drop` | safe | a unique constraint or a plain unique index is removed |
+| `change.check-add` | data | a check constraint is new |
+| `change.check-drop` | safe | a check constraint is removed |
+| `change.foreign-key-add` | data | a foreign key is new |
+| `change.foreign-key-drop` | safe | a foreign key is removed |
+| `change.foreign-key-change` | data | the same columns and target, another `ON DELETE` or `ON UPDATE` |
+| `change.index-add` | safe; data for a unique index with a condition or an expression | a new index |
+| `change.index-drop` | safe | an index is removed |
+| `change.index-change` | safe; data when the index becomes unique | an index with the same name has another definition |

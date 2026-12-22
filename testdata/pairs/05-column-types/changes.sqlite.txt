@@ -1,0 +1,8 @@
+safe change.column-type item.title: text(40) [varchar(40)] -> text(120) [varchar(120)]
+destructive change.column-type item.code: text(40) [varchar(40)] -> text(10) [varchar(10)]
+safe change.column-type item.price: decimal(10,2) [decimal(10,2)] -> decimal(14,2) [decimal(14,2)]
+destructive change.column-type item.rate: decimal(10,4) [decimal(10,4)] -> decimal(10,2) [decimal(10,2)]
+destructive change.column-type item.made: datetime [datetime] -> date [date]
+safe change.column-type item.day: date [date] -> datetime [datetime]
+safe change.column-type item.flag: boolean [boolean] -> text [text]
+destructive change.column-type item.label: text [text] -> integer [integer]

@@ -1,0 +1,3 @@
+data change.primary-key-add tag: (name)
+data change.primary-key-change line: (doc, pos) -> (doc, part, pos)
+safe change.primary-key-drop loose: (code)

@@ -1,0 +1,5 @@
+safe change.column-add product.description: text [text]
+safe change.column-add product.price: decimal(10,2) [decimal(10,2)] not null default 0
+safe change.column-add product.active: boolean [boolean] not null default true
+data change.column-add product.code: text(12) [varchar(12)] not null
+safe change.column-add product.added: datetime [datetime] default current_timestamp

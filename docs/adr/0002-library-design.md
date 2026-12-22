@@ -38,3 +38,16 @@ Data: 2026-12-23. Każdy punkt jest trzymany w jednym miejscu kodu (podanym w na
    z żywej bazy, żeby oba źródła dawały ten sam schemat.
 9. **Kolejność kolumn nie jest porównywana.** `ADD COLUMN` dopisuje kolumnę na końcu; wymuszanie kolejności
    oznaczałoby przebudowę tabeli przy każdej dodanej kolumnie.
+10. **Tożsamość obiektów przy porównaniu** (`diff/diff.go`): tabela i kolumna to nazwa; indeks to nazwa;
+    klucz obcy to kolumny i cel; `unique` to lista kolumn (ograniczenie i zwykły indeks unikalny znaczą to samo,
+    bo MySQL ich nie rozróżnia); `check` to treść warunku po `NormalizeExpr`. **Nazwy ograniczeń nie są
+    porównywane**: silniki nadają je po swojemu (`t_pkey`, `t_ibfk_1`), więc porównanie skryptu z żywą bazą
+    dawałoby same fałszywe różnice.
+11. **Warunki `check` porównujemy jako tekst**, po zdjęciu wielkości liter, odstępów, nawiasów, cudzysłowów
+    nazw i rzutowań PostgreSQL. Dwa warunki różniące się tylko nawiasami uchodzą za ten sam: to cena za to, że
+    warunek odczytany z serwera (który dopisuje nawiasy) nie daje co uruchomienie pary „usuń i dodaj”. Serwery
+    przepisują warunki także głębiej (`in` na `= ANY (ARRAY[…])`); na to jest `Options.CheckByName`
+    (pytanie otwarte 10).
+12. **Ocena zmiany typu** jest w jednej funkcji `diff.TypeChange` i patrzy na opis neutralny: szerzej to
+    `safe`, węższa liczba to `data`, obcięty tekst, utracony ułamek albo konwersja, której może nie być, to
+    `destructive` (ADR 0001 pkt 4).

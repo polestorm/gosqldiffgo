@@ -1,0 +1,3 @@
+destructive change.column-drop person.fax: text(20) [varchar(20)]
+destructive change.column-drop person.shoe_size: integer64 [bigint]
+safe change.index-drop person.person_fax: person_fax (fax)
