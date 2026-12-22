@@ -1,0 +1,18 @@
+# Plan
+
+Stan na 2026-12-23. Etapy są ułożone tak, żeby po każdym było coś, co działa i ma testy. Po etapie: wiersz
+w `docs/testing.md`, kolumna „Stan” tutaj, wpis w `docs/CHANGELOG.md`, commit.
+
+| # | Etap | Wynik | Stan |
+|---|---|---|---|
+| 0 | Szkielet | testy układu i pokrycia wymagań w `internal/project` (wzór: goslogicgo), CI, pierwsze pliki `requirements/` | zrobione 2026-12-23 |
+| 1 | Model i czytnik skryptów | pakiet z modelem schematu i czytnikiem `CREATE TABLE`, `CREATE INDEX`, `ALTER TABLE … ADD CONSTRAINT` dla trzech dialektów; start od `goslogicgo/sqlimport`; lista pominiętych konstrukcji; korpus Chinook i Sakila | zrobione 2026-12-23 (pakiety `schema`, `sqlread`) |
+| 2 | Porównanie | lista zmian ze stałymi kodami i klasami, w ustalonej kolejności; wzorce w `testdata/` | do zrobienia |
+| 3 | Skrypt dla PostgreSQL i MySQL | `ALTER` dla obu silników, kolejność z kluczami obcymi, zmiany niszczące jako komentarz | do zrobienia |
+| 4 | Skrypt dla SQLite | `ALTER` tam, gdzie wystarcza, przebudowa tabeli tam, gdzie nie; test, że dane przeżywają | do zrobienia |
+| 5 | Schemat z żywej bazy | odczyt z `sqlite_schema` / `information_schema` / katalogu przez `database/sql`; moduł `tools/` ze sterownikiem SQLite; test „załóż, zmień, odczytaj, porównaj” na SQLite, a na serwerach po zgodzie | do zrobienia |
+| 6 | Raport | XML z XSD w repozytorium, te same dane jako struktury Go; test z `goxsdgo` | do zrobienia |
+| 7 | Polecenie | `cmd/sqldiff`: dwa pliki albo plik i baza, wynik jako skrypt, lista albo raport | do zrobienia |
+| 8 | Wrogie wejście | limity, fuzzery, pierwsza kampania przez `fuzzboard submit` | do zrobienia |
+| 9 | Próba w goslogicgo | w kopii roboczej goslogicgo (bez commita tam): `sqlimport` i `sqldb.Create` zastąpione tą biblioteką; lista braków wraca tutaj jako wymagania | do zrobienia |
+| 10 | Porównanie z innymi narzędziami, README, v0.1.0 | po odbiorze przez właściciela | czeka na właściciela |

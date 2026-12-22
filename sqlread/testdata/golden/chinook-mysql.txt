@@ -1,0 +1,113 @@
+engine mysql
+table Album
+  column AlbumId integer32 [int] not null
+  column Title text(160) [varchar(160)] not null
+  column ArtistId integer32 [int] not null
+  primary key PK_Album (AlbumId)
+  foreign key FK_AlbumArtistId (ArtistId) references Artist (ArtistId)
+  index IFK_AlbumArtistId (ArtistId)
+table Artist
+  column ArtistId integer32 [int] not null
+  column Name text(120) [varchar(120)]
+  primary key PK_Artist (ArtistId)
+table Customer
+  column CustomerId integer32 [int] not null
+  column FirstName text(40) [varchar(40)] not null
+  column LastName text(20) [varchar(20)] not null
+  column Company text(80) [varchar(80)]
+  column Address text(70) [varchar(70)]
+  column City text(40) [varchar(40)]
+  column State text(40) [varchar(40)]
+  column Country text(40) [varchar(40)]
+  column PostalCode text(10) [varchar(10)]
+  column Phone text(24) [varchar(24)]
+  column Fax text(24) [varchar(24)]
+  column Email text(60) [varchar(60)] not null
+  column SupportRepId integer32 [int]
+  primary key PK_Customer (CustomerId)
+  foreign key FK_CustomerSupportRepId (SupportRepId) references Employee (EmployeeId)
+  index IFK_CustomerSupportRepId (SupportRepId)
+table Employee
+  column EmployeeId integer32 [int] not null
+  column LastName text(20) [varchar(20)] not null
+  column FirstName text(20) [varchar(20)] not null
+  column Title text(30) [varchar(30)]
+  column ReportsTo integer32 [int]
+  column BirthDate datetime [datetime]
+  column HireDate datetime [datetime]
+  column Address text(70) [varchar(70)]
+  column City text(40) [varchar(40)]
+  column State text(40) [varchar(40)]
+  column Country text(40) [varchar(40)]
+  column PostalCode text(10) [varchar(10)]
+  column Phone text(24) [varchar(24)]
+  column Fax text(24) [varchar(24)]
+  column Email text(60) [varchar(60)]
+  primary key PK_Employee (EmployeeId)
+  foreign key FK_EmployeeReportsTo (ReportsTo) references Employee (EmployeeId)
+  index IFK_EmployeeReportsTo (ReportsTo)
+table Genre
+  column GenreId integer32 [int] not null
+  column Name text(120) [varchar(120)]
+  primary key PK_Genre (GenreId)
+table Invoice
+  column InvoiceId integer32 [int] not null
+  column CustomerId integer32 [int] not null
+  column InvoiceDate datetime [datetime] not null
+  column BillingAddress text(70) [varchar(70)]
+  column BillingCity text(40) [varchar(40)]
+  column BillingState text(40) [varchar(40)]
+  column BillingCountry text(40) [varchar(40)]
+  column BillingPostalCode text(10) [varchar(10)]
+  column Total decimal(10,2) [decimal(10,2)] not null
+  primary key PK_Invoice (InvoiceId)
+  foreign key FK_InvoiceCustomerId (CustomerId) references Customer (CustomerId)
+  index IFK_InvoiceCustomerId (CustomerId)
+table InvoiceLine
+  column InvoiceLineId integer32 [int] not null
+  column InvoiceId integer32 [int] not null
+  column TrackId integer32 [int] not null
+  column UnitPrice decimal(10,2) [decimal(10,2)] not null
+  column Quantity integer32 [int] not null
+  primary key PK_InvoiceLine (InvoiceLineId)
+  foreign key FK_InvoiceLineInvoiceId (InvoiceId) references Invoice (InvoiceId)
+  foreign key FK_InvoiceLineTrackId (TrackId) references Track (TrackId)
+  index IFK_InvoiceLineInvoiceId (InvoiceId)
+  index IFK_InvoiceLineTrackId (TrackId)
+table MediaType
+  column MediaTypeId integer32 [int] not null
+  column Name text(120) [varchar(120)]
+  primary key PK_MediaType (MediaTypeId)
+table Playlist
+  column PlaylistId integer32 [int] not null
+  column Name text(120) [varchar(120)]
+  primary key PK_Playlist (PlaylistId)
+table PlaylistTrack
+  column PlaylistId integer32 [int] not null
+  column TrackId integer32 [int] not null
+  primary key PK_PlaylistTrack (PlaylistId, TrackId)
+  foreign key FK_PlaylistTrackPlaylistId (PlaylistId) references Playlist (PlaylistId)
+  foreign key FK_PlaylistTrackTrackId (TrackId) references Track (TrackId)
+  index IFK_PlaylistTrackPlaylistId (PlaylistId)
+  index IFK_PlaylistTrackTrackId (TrackId)
+table Track
+  column TrackId integer32 [int] not null
+  column Name text(200) [varchar(200)] not null
+  column AlbumId integer32 [int]
+  column MediaTypeId integer32 [int] not null
+  column GenreId integer32 [int]
+  column Composer text(220) [varchar(220)]
+  column Milliseconds integer32 [int] not null
+  column Bytes integer32 [int]
+  column UnitPrice decimal(10,2) [decimal(10,2)] not null
+  primary key PK_Track (TrackId)
+  foreign key FK_TrackAlbumId (AlbumId) references Album (AlbumId)
+  foreign key FK_TrackGenreId (GenreId) references Genre (GenreId)
+  foreign key FK_TrackMediaTypeId (MediaTypeId) references MediaType (MediaTypeId)
+  index IFK_TrackAlbumId (AlbumId)
+  index IFK_TrackGenreId (GenreId)
+  index IFK_TrackMediaTypeId (MediaTypeId)
+--- notes
+info note.skipped line 0 [] skipped 1 × create database
+info note.skipped line 0 [] skipped 1 × drop database
+info note.skipped line 0 [] skipped 1 × use

@@ -1,0 +1,112 @@
+engine postgresql
+table album
+  column album_id integer32 [integer] not null
+  column title text(160) [character varying(160)] not null
+  column artist_id integer32 [integer] not null
+  primary key album_pkey (album_id)
+  foreign key album_artist_id_fkey (artist_id) references artist (artist_id)
+  index album_artist_id_idx (artist_id)
+table artist
+  column artist_id integer32 [integer] not null
+  column name text(120) [character varying(120)]
+  primary key artist_pkey (artist_id)
+table customer
+  column customer_id integer32 [integer] not null
+  column first_name text(40) [character varying(40)] not null
+  column last_name text(20) [character varying(20)] not null
+  column company text(80) [character varying(80)]
+  column address text(70) [character varying(70)]
+  column city text(40) [character varying(40)]
+  column state text(40) [character varying(40)]
+  column country text(40) [character varying(40)]
+  column postal_code text(10) [character varying(10)]
+  column phone text(24) [character varying(24)]
+  column fax text(24) [character varying(24)]
+  column email text(60) [character varying(60)] not null
+  column support_rep_id integer32 [integer]
+  primary key customer_pkey (customer_id)
+  foreign key customer_support_rep_id_fkey (support_rep_id) references employee (employee_id)
+  index customer_support_rep_id_idx (support_rep_id)
+table employee
+  column employee_id integer32 [integer] not null
+  column last_name text(20) [character varying(20)] not null
+  column first_name text(20) [character varying(20)] not null
+  column title text(30) [character varying(30)]
+  column reports_to integer32 [integer]
+  column birth_date datetime [timestamp without time zone]
+  column hire_date datetime [timestamp without time zone]
+  column address text(70) [character varying(70)]
+  column city text(40) [character varying(40)]
+  column state text(40) [character varying(40)]
+  column country text(40) [character varying(40)]
+  column postal_code text(10) [character varying(10)]
+  column phone text(24) [character varying(24)]
+  column fax text(24) [character varying(24)]
+  column email text(60) [character varying(60)]
+  primary key employee_pkey (employee_id)
+  foreign key employee_reports_to_fkey (reports_to) references employee (employee_id)
+  index employee_reports_to_idx (reports_to)
+table genre
+  column genre_id integer32 [integer] not null
+  column name text(120) [character varying(120)]
+  primary key genre_pkey (genre_id)
+table invoice
+  column invoice_id integer32 [integer] not null
+  column customer_id integer32 [integer] not null
+  column invoice_date datetime [timestamp without time zone] not null
+  column billing_address text(70) [character varying(70)]
+  column billing_city text(40) [character varying(40)]
+  column billing_state text(40) [character varying(40)]
+  column billing_country text(40) [character varying(40)]
+  column billing_postal_code text(10) [character varying(10)]
+  column total decimal(10,2) [numeric(10,2)] not null
+  primary key invoice_pkey (invoice_id)
+  foreign key invoice_customer_id_fkey (customer_id) references customer (customer_id)
+  index invoice_customer_id_idx (customer_id)
+table invoice_line
+  column invoice_line_id integer32 [integer] not null
+  column invoice_id integer32 [integer] not null
+  column track_id integer32 [integer] not null
+  column unit_price decimal(10,2) [numeric(10,2)] not null
+  column quantity integer32 [integer] not null
+  primary key invoice_line_pkey (invoice_line_id)
+  foreign key invoice_line_invoice_id_fkey (invoice_id) references invoice (invoice_id)
+  foreign key invoice_line_track_id_fkey (track_id) references track (track_id)
+  index invoice_line_invoice_id_idx (invoice_id)
+  index invoice_line_track_id_idx (track_id)
+table media_type
+  column media_type_id integer32 [integer] not null
+  column name text(120) [character varying(120)]
+  primary key media_type_pkey (media_type_id)
+table playlist
+  column playlist_id integer32 [integer] not null
+  column name text(120) [character varying(120)]
+  primary key playlist_pkey (playlist_id)
+table playlist_track
+  column playlist_id integer32 [integer] not null
+  column track_id integer32 [integer] not null
+  primary key playlist_track_pkey (playlist_id, track_id)
+  foreign key playlist_track_playlist_id_fkey (playlist_id) references playlist (playlist_id)
+  foreign key playlist_track_track_id_fkey (track_id) references track (track_id)
+  index playlist_track_playlist_id_idx (playlist_id)
+  index playlist_track_track_id_idx (track_id)
+table track
+  column track_id integer32 [integer] not null
+  column name text(200) [character varying(200)] not null
+  column album_id integer32 [integer]
+  column media_type_id integer32 [integer] not null
+  column genre_id integer32 [integer]
+  column composer text(220) [character varying(220)]
+  column milliseconds integer32 [integer] not null
+  column bytes integer32 [integer]
+  column unit_price decimal(10,2) [numeric(10,2)] not null
+  primary key track_pkey (track_id)
+  foreign key track_album_id_fkey (album_id) references album (album_id)
+  foreign key track_genre_id_fkey (genre_id) references genre (genre_id)
+  foreign key track_media_type_id_fkey (media_type_id) references media_type (media_type_id)
+  index track_album_id_idx (album_id)
+  index track_genre_id_idx (genre_id)
+  index track_media_type_id_idx (media_type_id)
+--- notes
+info note.skipped line 0 [] skipped 1 × create database
+info note.skipped line 0 [] skipped 1 × drop database

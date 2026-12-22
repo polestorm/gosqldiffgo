@@ -1,0 +1,238 @@
+engine postgresql
+table actor
+  column actor_id integer32 [integer] not null auto(serial)
+  column first_name text(45) [character varying(45)] not null
+  column last_name text(45) [character varying(45)] not null
+  column last_update datetime [timestamp without time zone] not null default current_timestamp
+  primary key actor_pkey (actor_id)
+  index idx_actor_last_name (last_name)
+table category
+  column category_id integer32 [integer] not null auto(serial)
+  column name text(25) [character varying(25)] not null
+  column last_update datetime [timestamp without time zone] not null default current_timestamp
+  primary key category_pkey (category_id)
+table film
+  column film_id integer32 [integer] not null auto(serial)
+  column title text(255) [character varying(255)] not null
+  column description text [text]
+  column release_year other year
+  column language_id integer32 [integer] not null
+  column original_language_id integer32 [integer]
+  column rental_duration integer16 [smallint] not null default 3
+  column rental_rate decimal(4,2) [numeric(4,2)] not null default 4.99
+  column length integer16 [smallint]
+  column replacement_cost decimal(5,2) [numeric(5,2)] not null default 19.99
+  column rating other mpaa_rating default 'G'
+  column last_update datetime [timestamp without time zone] not null default current_timestamp
+  column special_features other text[]
+  column fulltext other tsvector not null
+  primary key film_pkey (film_id)
+  foreign key film_language_id_fkey (language_id) references language (language_id) on delete restrict on update cascade
+  foreign key film_original_language_id_fkey (original_language_id) references language (language_id) on delete restrict on update cascade
+  index film_fulltext_idx (fulltext) using gist
+  index idx_fk_language_id (language_id)
+  index idx_fk_original_language_id (original_language_id)
+  index idx_title (title)
+table film_actor
+  column actor_id integer32 [integer] not null
+  column film_id integer32 [integer] not null
+  column last_update datetime [timestamp without time zone] not null default current_timestamp
+  primary key film_actor_pkey (actor_id, film_id)
+  foreign key film_actor_actor_id_fkey (actor_id) references actor (actor_id) on delete restrict on update cascade
+  foreign key film_actor_film_id_fkey (film_id) references film (film_id) on delete restrict on update cascade
+  index idx_fk_film_id (film_id)
+table film_category
+  column film_id integer32 [integer] not null
+  column category_id integer32 [integer] not null
+  column last_update datetime [timestamp without time zone] not null default current_timestamp
+  primary key film_category_pkey (film_id, category_id)
+  foreign key film_category_category_id_fkey (category_id) references category (category_id) on delete restrict on update cascade
+  foreign key film_category_film_id_fkey (film_id) references film (film_id) on delete restrict on update cascade
+table address
+  column address_id integer32 [integer] not null auto(serial)
+  column address text(50) [character varying(50)] not null
+  column address2 text(50) [character varying(50)]
+  column district text(20) [character varying(20)] not null
+  column city_id integer32 [integer] not null
+  column postal_code text(10) [character varying(10)]
+  column phone text(20) [character varying(20)] not null
+  column last_update datetime [timestamp without time zone] not null default current_timestamp
+  primary key address_pkey (address_id)
+  foreign key address_city_id_fkey (city_id) references city (city_id) on delete restrict on update cascade
+  index idx_fk_city_id (city_id)
+table city
+  column city_id integer32 [integer] not null auto(serial)
+  column city text(50) [character varying(50)] not null
+  column country_id integer32 [integer] not null
+  column last_update datetime [timestamp without time zone] not null default current_timestamp
+  primary key city_pkey (city_id)
+  foreign key city_country_id_fkey (country_id) references country (country_id) on delete restrict on update cascade
+  index idx_fk_country_id (country_id)
+table country
+  column country_id integer32 [integer] not null auto(serial)
+  column country text(50) [character varying(50)] not null
+  column last_update datetime [timestamp without time zone] not null default current_timestamp
+  primary key country_pkey (country_id)
+table customer
+  column customer_id integer32 [integer] not null auto(serial)
+  column store_id integer32 [integer] not null
+  column first_name text(45) [character varying(45)] not null
+  column last_name text(45) [character varying(45)] not null
+  column email text(50) [character varying(50)]
+  column address_id integer32 [integer] not null
+  column activebool boolean [boolean] not null default true
+  column create_date date [date] not null default expression ('now'::text)::date
+  column last_update datetime [timestamp without time zone] default current_timestamp
+  column active integer32 [integer]
+  primary key customer_pkey (customer_id)
+  foreign key customer_address_id_fkey (address_id) references address (address_id) on delete restrict on update cascade
+  foreign key customer_store_id_fkey (store_id) references store (store_id) on delete restrict on update cascade
+  index idx_fk_address_id (address_id)
+  index idx_fk_store_id (store_id)
+  index idx_last_name (last_name)
+table inventory
+  column inventory_id integer32 [integer] not null auto(serial)
+  column film_id integer32 [integer] not null
+  column store_id integer32 [integer] not null
+  column last_update datetime [timestamp without time zone] not null default current_timestamp
+  primary key inventory_pkey (inventory_id)
+  foreign key inventory_film_id_fkey (film_id) references film (film_id) on delete restrict on update cascade
+  foreign key inventory_store_id_fkey (store_id) references store (store_id) on delete restrict on update cascade
+  index idx_store_id_film_id (store_id, film_id)
+table language
+  column language_id integer32 [integer] not null auto(serial)
+  column name text(20) [character(20)] not null
+  column last_update datetime [timestamp without time zone] not null default current_timestamp
+  primary key language_pkey (language_id)
+table payment
+  column payment_id integer32 [integer] not null auto(serial)
+  column customer_id integer32 [integer] not null
+  column staff_id integer32 [integer] not null
+  column rental_id integer32 [integer] not null
+  column amount decimal(5,2) [numeric(5,2)] not null
+  column payment_date datetime [timestamp without time zone] not null
+  primary key payment_pkey (payment_id)
+  foreign key payment_customer_id_fkey (customer_id) references customer (customer_id) on delete restrict on update cascade
+  foreign key payment_rental_id_fkey (rental_id) references rental (rental_id) on delete set null on update cascade
+  foreign key payment_staff_id_fkey (staff_id) references staff (staff_id) on delete restrict on update cascade
+  index idx_fk_customer_id (customer_id)
+  index idx_fk_staff_id (staff_id)
+table rental
+  column rental_id integer32 [integer] not null auto(serial)
+  column rental_date datetime [timestamp without time zone] not null
+  column inventory_id integer32 [integer] not null
+  column customer_id integer32 [integer] not null
+  column return_date datetime [timestamp without time zone]
+  column staff_id integer32 [integer] not null
+  column last_update datetime [timestamp without time zone] not null default current_timestamp
+  primary key rental_pkey (rental_id)
+  foreign key rental_customer_id_fkey (customer_id) references customer (customer_id) on delete restrict on update cascade
+  foreign key rental_inventory_id_fkey (inventory_id) references inventory (inventory_id) on delete restrict on update cascade
+  foreign key rental_staff_id_fkey (staff_id) references staff (staff_id) on delete restrict on update cascade
+  index idx_fk_inventory_id (inventory_id)
+  index idx_unq_rental_rental_date_inventory_id_customer_id (rental_date, inventory_id, customer_id) unique
+table staff
+  column staff_id integer32 [integer] not null auto(serial)
+  column first_name text(45) [character varying(45)] not null
+  column last_name text(45) [character varying(45)] not null
+  column address_id integer32 [integer] not null
+  column email text(50) [character varying(50)]
+  column store_id integer32 [integer] not null
+  column active boolean [boolean] not null default true
+  column username text(16) [character varying(16)] not null
+  column password text(40) [character varying(40)]
+  column last_update datetime [timestamp without time zone] not null default current_timestamp
+  column picture binary [bytea]
+  primary key staff_pkey (staff_id)
+  foreign key staff_address_id_fkey (address_id) references address (address_id) on delete restrict on update cascade
+  foreign key staff_store_id_fkey (store_id) references store (store_id)
+table store
+  column store_id integer32 [integer] not null auto(serial)
+  column manager_staff_id integer32 [integer] not null
+  column address_id integer32 [integer] not null
+  column last_update datetime [timestamp without time zone] not null default current_timestamp
+  primary key store_pkey (store_id)
+  foreign key store_address_id_fkey (address_id) references address (address_id) on delete restrict on update cascade
+  foreign key store_manager_staff_id_fkey (manager_staff_id) references staff (staff_id) on delete restrict on update cascade
+  index idx_unq_manager_staff_id (manager_staff_id) unique
+skipped procedural language
+skipped sequence actor_actor_id_seq
+skipped type mpaa_rating
+skipped domain year
+skipped function _group_concat
+skipped aggregate group_concat
+skipped sequence category_category_id_seq
+skipped sequence film_film_id_seq
+skipped view actor_info
+skipped sequence address_address_id_seq
+skipped sequence city_city_id_seq
+skipped sequence country_country_id_seq
+skipped sequence customer_customer_id_seq
+skipped view customer_list
+skipped view film_list
+skipped sequence inventory_inventory_id_seq
+skipped sequence language_language_id_seq
+skipped view nicer_but_slower_film_list
+skipped sequence payment_payment_id_seq
+skipped sequence rental_rental_id_seq
+skipped view sales_by_film_category
+skipped sequence staff_staff_id_seq
+skipped sequence store_store_id_seq
+skipped view sales_by_store
+skipped view staff_list
+skipped function film_in_stock
+skipped function film_not_in_stock
+skipped function get_customer_balance
+skipped function inventory_held_by_customer
+skipped function inventory_in_stock
+skipped function last_day
+skipped function last_updated
+skipped function rewards_report
+skipped rule payment_insert_p2007_01
+skipped rule payment_insert_p2007_02
+skipped rule payment_insert_p2007_03
+skipped rule payment_insert_p2007_04
+skipped rule payment_insert_p2007_05
+skipped rule payment_insert_p2007_06
+skipped trigger film_fulltext_trigger
+skipped trigger last_updated
+skipped trigger last_updated
+skipped trigger last_updated
+skipped trigger last_updated
+skipped trigger last_updated
+skipped trigger last_updated
+skipped trigger last_updated
+skipped trigger last_updated
+skipped trigger last_updated
+skipped trigger last_updated
+skipped trigger last_updated
+skipped trigger last_updated
+skipped trigger last_updated
+skipped trigger last_updated
+skipped table payment_p2007_01
+skipped table payment_p2007_02
+skipped table payment_p2007_03
+skipped table payment_p2007_04
+skipped table payment_p2007_05
+skipped table payment_p2007_06
+--- notes
+warning note.skipped line 446 [payment_p2007_01] the table is skipped: it inherits its columns from another table
+warning note.skipped line 457 [payment_p2007_02] the table is skipped: it inherits its columns from another table
+warning note.skipped line 468 [payment_p2007_03] the table is skipped: it inherits its columns from another table
+warning note.skipped line 479 [payment_p2007_04] the table is skipped: it inherits its columns from another table
+warning note.skipped line 490 [payment_p2007_05] the table is skipped: it inherits its columns from another table
+warning note.skipped line 501 [payment_p2007_06] the table is skipped: it inherits its columns from another table
+info note.skipped line 0 [] skipped 1 × alter aggregate
+info note.skipped line 0 [] skipped 1 × alter domain
+info note.skipped line 0 [] skipped 9 × alter function
+info note.skipped line 0 [] skipped 1 × alter procedural
+info note.skipped line 0 [] skipped 20 × alter table of a table the script does not create
+info note.skipped line 0 [] skipped 21 × alter table … owner (not part of the model)
+info note.skipped line 0 [] skipped 1 × alter type
+info note.skipped line 0 [] skipped 1 × comment
+info note.skipped line 0 [] skipped 2 × grant
+info note.skipped line 0 [] skipped 12 × index of a skipped table
+info note.skipped line 0 [] skipped 1 × revoke
+info note.skipped line 0 [] skipped 8 × set
+info note.skipped line 0 [] skipped 6 × table options (kept, not compared)
+info note.skipped line 0 [] 60 objects outside the model are listed in Schema.Skipped and not compared

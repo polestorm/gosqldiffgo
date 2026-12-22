@@ -1,0 +1,110 @@
+engine sqlite
+table Album
+  column AlbumId integer [integer] not null auto
+  column Title text(160) [nvarchar(160)] not null
+  column ArtistId integer [integer] not null
+  primary key PK_Album (AlbumId)
+  foreign key (ArtistId) references Artist (ArtistId)
+  index IFK_AlbumArtistId (ArtistId)
+table Artist
+  column ArtistId integer [integer] not null auto
+  column Name text(120) [nvarchar(120)]
+  primary key PK_Artist (ArtistId)
+table Customer
+  column CustomerId integer [integer] not null auto
+  column FirstName text(40) [nvarchar(40)] not null
+  column LastName text(20) [nvarchar(20)] not null
+  column Company text(80) [nvarchar(80)]
+  column Address text(70) [nvarchar(70)]
+  column City text(40) [nvarchar(40)]
+  column State text(40) [nvarchar(40)]
+  column Country text(40) [nvarchar(40)]
+  column PostalCode text(10) [nvarchar(10)]
+  column Phone text(24) [nvarchar(24)]
+  column Fax text(24) [nvarchar(24)]
+  column Email text(60) [nvarchar(60)] not null
+  column SupportRepId integer [integer]
+  primary key PK_Customer (CustomerId)
+  foreign key (SupportRepId) references Employee (EmployeeId)
+  index IFK_CustomerSupportRepId (SupportRepId)
+table Employee
+  column EmployeeId integer [integer] not null auto
+  column LastName text(20) [nvarchar(20)] not null
+  column FirstName text(20) [nvarchar(20)] not null
+  column Title text(30) [nvarchar(30)]
+  column ReportsTo integer [integer]
+  column BirthDate datetime [datetime]
+  column HireDate datetime [datetime]
+  column Address text(70) [nvarchar(70)]
+  column City text(40) [nvarchar(40)]
+  column State text(40) [nvarchar(40)]
+  column Country text(40) [nvarchar(40)]
+  column PostalCode text(10) [nvarchar(10)]
+  column Phone text(24) [nvarchar(24)]
+  column Fax text(24) [nvarchar(24)]
+  column Email text(60) [nvarchar(60)]
+  primary key PK_Employee (EmployeeId)
+  foreign key (ReportsTo) references Employee (EmployeeId)
+  index IFK_EmployeeReportsTo (ReportsTo)
+table Genre
+  column GenreId integer [integer] not null auto
+  column Name text(120) [nvarchar(120)]
+  primary key PK_Genre (GenreId)
+table Invoice
+  column InvoiceId integer [integer] not null auto
+  column CustomerId integer [integer] not null
+  column InvoiceDate datetime [datetime] not null
+  column BillingAddress text(70) [nvarchar(70)]
+  column BillingCity text(40) [nvarchar(40)]
+  column BillingState text(40) [nvarchar(40)]
+  column BillingCountry text(40) [nvarchar(40)]
+  column BillingPostalCode text(10) [nvarchar(10)]
+  column Total decimal(10,2) [numeric(10,2)] not null
+  primary key PK_Invoice (InvoiceId)
+  foreign key (CustomerId) references Customer (CustomerId)
+  index IFK_InvoiceCustomerId (CustomerId)
+table InvoiceLine
+  column InvoiceLineId integer [integer] not null auto
+  column InvoiceId integer [integer] not null
+  column TrackId integer [integer] not null
+  column UnitPrice decimal(10,2) [numeric(10,2)] not null
+  column Quantity integer [integer] not null
+  primary key PK_InvoiceLine (InvoiceLineId)
+  foreign key (InvoiceId) references Invoice (InvoiceId)
+  foreign key (TrackId) references Track (TrackId)
+  index IFK_InvoiceLineInvoiceId (InvoiceId)
+  index IFK_InvoiceLineTrackId (TrackId)
+table MediaType
+  column MediaTypeId integer [integer] not null auto
+  column Name text(120) [nvarchar(120)]
+  primary key PK_MediaType (MediaTypeId)
+table Playlist
+  column PlaylistId integer [integer] not null auto
+  column Name text(120) [nvarchar(120)]
+  primary key PK_Playlist (PlaylistId)
+table PlaylistTrack
+  column PlaylistId integer [integer] not null
+  column TrackId integer [integer] not null
+  primary key PK_PlaylistTrack (PlaylistId, TrackId)
+  foreign key (PlaylistId) references Playlist (PlaylistId)
+  foreign key (TrackId) references Track (TrackId)
+  index IFK_PlaylistTrackPlaylistId (PlaylistId)
+  index IFK_PlaylistTrackTrackId (TrackId)
+table Track
+  column TrackId integer [integer] not null auto
+  column Name text(200) [nvarchar(200)] not null
+  column AlbumId integer [integer]
+  column MediaTypeId integer [integer] not null
+  column GenreId integer [integer]
+  column Composer text(220) [nvarchar(220)]
+  column Milliseconds integer [integer] not null
+  column Bytes integer [integer]
+  column UnitPrice decimal(10,2) [numeric(10,2)] not null
+  primary key PK_Track (TrackId)
+  foreign key (AlbumId) references Album (AlbumId)
+  foreign key (GenreId) references Genre (GenreId)
+  foreign key (MediaTypeId) references MediaType (MediaTypeId)
+  index IFK_TrackAlbumId (AlbumId)
+  index IFK_TrackGenreId (GenreId)
+  index IFK_TrackMediaTypeId (MediaTypeId)
+--- notes

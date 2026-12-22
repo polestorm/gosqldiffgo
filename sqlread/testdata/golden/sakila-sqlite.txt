@@ -1,0 +1,237 @@
+engine sqlite
+table actor
+  column actor_id integer [integer] not null auto
+  column first_name text(45) [varchar(45)] not null
+  column last_name text(45) [varchar(45)] not null
+  column last_update datetime [timestamp] not null
+  primary key (actor_id)
+  index idx_actor_last_name (last_name)
+  attached trigger actor_trigger_ai
+  attached trigger actor_trigger_au
+table country
+  column country_id integer [integer] not null auto
+  column country text(50) [varchar(50)] not null
+  column last_update datetime [timestamp]
+  primary key (country_id)
+  attached trigger country_trigger_ai
+  attached trigger country_trigger_au
+table city
+  column city_id integer [integer] not null auto
+  column city text(50) [varchar(50)] not null
+  column country_id integer [int] not null
+  column last_update datetime [timestamp] not null
+  primary key (city_id)
+  foreign key fk_city_country (country_id) references country (country_id) on update cascade
+  index idx_fk_country_id (country_id)
+  attached trigger city_trigger_ai
+  attached trigger city_trigger_au
+table address
+  column address_id integer [integer] not null auto
+  column address text(50) [varchar(50)] not null
+  column address2 text(50) [varchar(50)]
+  column district text(20) [varchar(20)] not null
+  column city_id integer [int] not null
+  column postal_code text(10) [varchar(10)]
+  column phone text(20) [varchar(20)] not null
+  column last_update datetime [timestamp] not null
+  primary key (address_id)
+  foreign key fk_address_city (city_id) references city (city_id) on update cascade
+  index idx_fk_city_id (city_id)
+  attached trigger address_trigger_ai
+  attached trigger address_trigger_au
+table language
+  column language_id integer [integer] not null auto
+  column name text(20) [char(20)] not null
+  column last_update datetime [timestamp] not null
+  primary key (language_id)
+  attached trigger language_trigger_ai
+  attached trigger language_trigger_au
+table category
+  column category_id integer [integer] not null auto
+  column name text(25) [varchar(25)] not null
+  column last_update datetime [timestamp] not null
+  primary key (category_id)
+  attached trigger category_trigger_ai
+  attached trigger category_trigger_au
+table customer
+  column customer_id integer [integer] not null auto
+  column store_id integer [int] not null
+  column first_name text(45) [varchar(45)] not null
+  column last_name text(45) [varchar(45)] not null
+  column email text(50) [varchar(50)]
+  column address_id integer [int] not null
+  column active text(1) [char(1)] not null default 'Y'
+  column create_date datetime [timestamp] not null
+  column last_update datetime [timestamp] not null
+  primary key (customer_id)
+  foreign key fk_customer_store (store_id) references store (store_id) on update cascade
+  foreign key fk_customer_address (address_id) references address (address_id) on update cascade
+  index idx_customer_fk_store_id (store_id)
+  index idx_customer_fk_address_id (address_id)
+  index idx_customer_last_name (last_name)
+  attached trigger customer_trigger_ai
+  attached trigger customer_trigger_au
+table film
+  column film_id integer [integer] not null auto
+  column title text(255) [varchar(255)] not null
+  column description text [blob sub_type text]
+  column release_year text(4) [varchar(4)]
+  column language_id integer [int] not null
+  column original_language_id integer [int]
+  column rental_duration integer16 [smallint] not null default 3
+  column rental_rate decimal(4,2) [decimal(4,2)] not null default 4.99
+  column length integer16 [smallint]
+  column replacement_cost decimal(5,2) [decimal(5,2)] not null default 19.99
+  column rating text(10) [varchar(10)] default 'G'
+  column special_features text(100) [varchar(100)]
+  column last_update datetime [timestamp] not null
+  primary key (film_id)
+  foreign key fk_film_language (language_id) references language (language_id)
+  foreign key fk_film_language_original (original_language_id) references language (language_id)
+  check CHECK_special_features (special_features is null or special_features like '%Trailers%' or special_features like '%Commentaries%' or special_features like '%Deleted Scenes%' or special_features like '%Behind the Scenes%')
+  check CHECK_special_rating (rating in ('G','PG','PG-13','R','NC-17'))
+  index idx_fk_language_id (language_id)
+  index idx_fk_original_language_id (original_language_id)
+  attached trigger film_trigger_ai
+  attached trigger film_trigger_au
+table film_actor
+  column actor_id integer [int] not null
+  column film_id integer [int] not null
+  column last_update datetime [timestamp] not null
+  primary key (actor_id, film_id)
+  foreign key fk_film_actor_actor (actor_id) references actor (actor_id) on update cascade
+  foreign key fk_film_actor_film (film_id) references film (film_id) on update cascade
+  index idx_fk_film_actor_film (film_id)
+  index idx_fk_film_actor_actor (actor_id)
+  attached trigger film_actor_trigger_ai
+  attached trigger film_actor_trigger_au
+table film_category
+  column film_id integer [int] not null
+  column category_id integer [int] not null
+  column last_update datetime [timestamp] not null
+  primary key (film_id, category_id)
+  foreign key fk_film_category_film (film_id) references film (film_id) on update cascade
+  foreign key fk_film_category_category (category_id) references category (category_id) on update cascade
+  index idx_fk_film_category_film (film_id)
+  index idx_fk_film_category_category (category_id)
+  attached trigger film_category_trigger_ai
+  attached trigger film_category_trigger_au
+table film_text
+  column film_id integer [integer] not null auto
+  column title text(255) [varchar(255)] not null
+  column description text [blob sub_type text]
+  primary key (film_id)
+table inventory
+  column inventory_id integer [integer] not null auto
+  column film_id integer [int] not null
+  column store_id integer [int] not null
+  column last_update datetime [timestamp] not null
+  primary key (inventory_id)
+  foreign key fk_inventory_store (store_id) references store (store_id) on update cascade
+  foreign key fk_inventory_film (film_id) references film (film_id) on update cascade
+  index idx_fk_film_id (film_id)
+  index idx_fk_film_id_store_id (store_id, film_id)
+  attached trigger inventory_trigger_ai
+  attached trigger inventory_trigger_au
+table staff
+  column staff_id integer [integer] not null auto
+  column first_name text(45) [varchar(45)] not null
+  column last_name text(45) [varchar(45)] not null
+  column address_id integer [int] not null
+  column picture binary [blob]
+  column email text(50) [varchar(50)]
+  column store_id integer [int] not null
+  column active integer16 [smallint] not null default 1
+  column username text(16) [varchar(16)] not null
+  column password text(40) [varchar(40)]
+  column last_update datetime [timestamp] not null
+  primary key (staff_id)
+  foreign key fk_staff_store (store_id) references store (store_id) on update cascade
+  foreign key fk_staff_address (address_id) references address (address_id) on update cascade
+  index idx_fk_staff_store_id (store_id)
+  index idx_fk_staff_address_id (address_id)
+  attached trigger staff_trigger_ai
+  attached trigger staff_trigger_au
+table store
+  column store_id integer [integer] not null auto
+  column manager_staff_id integer [int] not null
+  column address_id integer [int] not null
+  column last_update datetime [timestamp] not null
+  primary key (store_id)
+  foreign key fk_store_staff (manager_staff_id) references staff (staff_id)
+  foreign key fk_store_address (address_id) references address (address_id)
+  index idx_store_fk_manager_staff_id (manager_staff_id)
+  index idx_fk_store_address (address_id)
+  attached trigger store_trigger_ai
+  attached trigger store_trigger_au
+table payment
+  column payment_id integer [integer] not null auto
+  column customer_id integer [int] not null
+  column staff_id integer [int] not null
+  column rental_id integer [int]
+  column amount decimal(5,2) [decimal(5,2)] not null
+  column payment_date datetime [timestamp] not null
+  column last_update datetime [timestamp] not null
+  primary key (payment_id)
+  foreign key fk_payment_rental (rental_id) references rental (rental_id) on delete set null on update cascade
+  foreign key fk_payment_customer (customer_id) references customer (customer_id)
+  foreign key fk_payment_staff (staff_id) references staff (staff_id)
+  index idx_fk_staff_id (staff_id)
+  index idx_fk_customer_id (customer_id)
+  attached trigger payment_trigger_ai
+  attached trigger payment_trigger_au
+table rental
+  column rental_id integer [integer] not null auto
+  column rental_date datetime [timestamp] not null
+  column inventory_id integer [int] not null
+  column customer_id integer [int] not null
+  column return_date datetime [timestamp]
+  column staff_id integer [int] not null
+  column last_update datetime [timestamp] not null
+  primary key (rental_id)
+  foreign key fk_rental_staff (staff_id) references staff (staff_id)
+  foreign key fk_rental_inventory (inventory_id) references inventory (inventory_id)
+  foreign key fk_rental_customer (customer_id) references customer (customer_id)
+  index idx_rental_fk_inventory_id (inventory_id)
+  index idx_rental_fk_customer_id (customer_id)
+  index idx_rental_fk_staff_id (staff_id)
+  index idx_rental_uq (rental_date, inventory_id, customer_id) unique
+  attached trigger rental_trigger_ai
+  attached trigger rental_trigger_au
+skipped trigger actor_trigger_ai
+skipped trigger actor_trigger_au
+skipped trigger country_trigger_ai
+skipped trigger country_trigger_au
+skipped trigger city_trigger_ai
+skipped trigger city_trigger_au
+skipped trigger address_trigger_ai
+skipped trigger address_trigger_au
+skipped trigger language_trigger_ai
+skipped trigger language_trigger_au
+skipped trigger category_trigger_ai
+skipped trigger category_trigger_au
+skipped trigger customer_trigger_ai
+skipped trigger customer_trigger_au
+skipped trigger film_trigger_ai
+skipped trigger film_trigger_au
+skipped trigger film_actor_trigger_ai
+skipped trigger film_actor_trigger_au
+skipped trigger film_category_trigger_ai
+skipped trigger film_category_trigger_au
+skipped trigger inventory_trigger_ai
+skipped trigger inventory_trigger_au
+skipped trigger staff_trigger_ai
+skipped trigger staff_trigger_au
+skipped trigger store_trigger_ai
+skipped trigger store_trigger_au
+skipped trigger payment_trigger_ai
+skipped trigger payment_trigger_au
+skipped trigger rental_trigger_ai
+skipped trigger rental_trigger_au
+skipped view customer_list
+skipped view film_list
+skipped view staff_list
+skipped view sales_by_store
+skipped view sales_by_film_category
+--- notes
+info note.skipped line 0 [] 35 objects outside the model are listed in Schema.Skipped and not compared

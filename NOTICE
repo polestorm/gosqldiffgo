@@ -1,0 +1,18 @@
+gosqldiffgo
+Copyright 2026 Michał Głębowski
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+The main module has no dependencies outside the Go standard library and released modules of the go*go family.
+Every other material the project is made from (test data, drivers linked by tools) is listed here with its
+licence when it is added.
+
+Test data (not part of the library; used only by the tests):
+
+  Chinook Database, Copyright (c) 2008-2024 Luis Rocha (MIT License),
+  https://github.com/lerocha/chinook-database
+  in sqlread/testdata/chinook (licence text: LICENSE.md there)
+
+  Sakila Sample Database, Copyright (c) 2006, MySQL AB (BSD License), in the ports of
+  https://github.com/jOOQ/sakila, Copyright (c) 2021, jOOQ Object Oriented Querying (BSD 2-Clause License)
+  in sqlread/testdata/sakila (licence text: LICENSE there)

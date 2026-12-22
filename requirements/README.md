@@ -1,0 +1,12 @@
+# Wymagania
+
+Każde wymaganie ma stały identyfikator i co najmniej jeden test, który odwołuje się do niego komentarzem
+`// REQ: ID`. Pilnuje tego test w `internal/project` (wzór: `goslogicgo/internal/project/requirements_test.go`).
+Plik wymagań ma status `szkic` albo `przyjęte`; tylko przyjęte muszą mieć test.
+
+| Przedrostek | Plik | Zakres | Etap | Status |
+|---|---|---|---|---|
+| `API` | `api.md` | układ repozytorium, wersja Go, kody błędów | 0 | przyjęte |
+| `SAFE` | `safety.md` | zależności, importy, wrogie wejście | 0, 8 | przyjęte |
+| `MOD` | `model.md` | model schematu i typy trzech silników | 1 | przyjęte |
+| `READ` | `read.md` | czytnik skryptów | 1 | przyjęte |

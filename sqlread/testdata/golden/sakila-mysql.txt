@@ -1,0 +1,206 @@
+engine mysql
+table actor
+  column actor_id integer32 [int unsigned] not null auto
+  column first_name text(45) [varchar(45)] not null
+  column last_name text(45) [varchar(45)] not null
+  column last_update datetime [timestamp] not null default current_timestamp extra ON UPDATE CURRENT_TIMESTAMP
+  primary key (actor_id)
+  index idx_actor_last_name (last_name)
+  options ENGINE=InnoDB DEFAULT CHARSET=utf8
+table address
+  column address_id integer32 [int unsigned] not null auto
+  column address text(50) [varchar(50)] not null
+  column address2 text(50) [varchar(50)]
+  column district text(20) [varchar(20)] not null
+  column city_id integer32 [int unsigned] not null
+  column postal_code text(10) [varchar(10)]
+  column phone text(20) [varchar(20)] not null
+  column last_update datetime [timestamp] not null default current_timestamp extra ON UPDATE CURRENT_TIMESTAMP
+  primary key (address_id)
+  foreign key fk_address_city (city_id) references city (city_id) on delete restrict on update cascade
+  index idx_fk_city_id (city_id)
+  options ENGINE=InnoDB DEFAULT CHARSET=utf8
+table category
+  column category_id integer32 [int unsigned] not null auto
+  column name text(25) [varchar(25)] not null
+  column last_update datetime [timestamp] not null default current_timestamp extra ON UPDATE CURRENT_TIMESTAMP
+  primary key (category_id)
+  options ENGINE=InnoDB DEFAULT CHARSET=utf8
+table city
+  column city_id integer32 [int unsigned] not null auto
+  column city text(50) [varchar(50)] not null
+  column country_id integer32 [int unsigned] not null
+  column last_update datetime [timestamp] not null default current_timestamp extra ON UPDATE CURRENT_TIMESTAMP
+  primary key (city_id)
+  foreign key fk_city_country (country_id) references country (country_id) on delete restrict on update cascade
+  index idx_fk_country_id (country_id)
+  options ENGINE=InnoDB DEFAULT CHARSET=utf8
+table country
+  column country_id integer32 [int unsigned] not null auto
+  column country text(50) [varchar(50)] not null
+  column last_update datetime [timestamp] not null default current_timestamp extra ON UPDATE CURRENT_TIMESTAMP
+  primary key (country_id)
+  options ENGINE=InnoDB DEFAULT CHARSET=utf8
+table customer
+  column customer_id integer32 [int unsigned] not null auto
+  column store_id integer32 [int unsigned] not null
+  column first_name text(45) [varchar(45)] not null
+  column last_name text(45) [varchar(45)] not null
+  column email text(50) [varchar(50)]
+  column address_id integer32 [int unsigned] not null
+  column active boolean [tinyint(1)] not null default true
+  column create_date datetime [datetime] not null
+  column last_update datetime [timestamp] default current_timestamp extra ON UPDATE CURRENT_TIMESTAMP
+  primary key (customer_id)
+  foreign key fk_customer_address (address_id) references address (address_id) on delete restrict on update cascade
+  foreign key fk_customer_store (store_id) references store (store_id) on delete restrict on update cascade
+  index idx_fk_store_id (store_id)
+  index idx_fk_address_id (address_id)
+  index idx_last_name (last_name)
+  options ENGINE=InnoDB DEFAULT CHARSET=utf8
+table film
+  column film_id integer32 [int unsigned] not null auto
+  column title text(255) [varchar(255)] not null
+  column description text [text]
+  column release_year integer16 [year]
+  column language_id integer32 [int unsigned] not null
+  column original_language_id integer32 [int unsigned]
+  column rental_duration integer8 [tinyint unsigned] not null default 3
+  column rental_rate decimal(4,2) [decimal(4,2)] not null default 4.99
+  column length integer16 [smallint unsigned]
+  column replacement_cost decimal(5,2) [decimal(5,2)] not null default 19.99
+  column rating other enum('G','PG','PG-13','R','NC-17') default 'G'
+  column special_features other set('Trailers','Commentaries','Deleted Scenes','Behind the Scenes')
+  column last_update datetime [timestamp] not null default current_timestamp extra ON UPDATE CURRENT_TIMESTAMP
+  primary key (film_id)
+  foreign key fk_film_language (language_id) references language (language_id) on delete restrict on update cascade
+  foreign key fk_film_language_original (original_language_id) references language (language_id) on delete restrict on update cascade
+  index idx_title (title)
+  index idx_fk_language_id (language_id)
+  index idx_fk_original_language_id (original_language_id)
+  options ENGINE=InnoDB DEFAULT CHARSET=utf8
+table film_actor
+  column actor_id integer32 [int unsigned] not null
+  column film_id integer32 [int unsigned] not null
+  column last_update datetime [timestamp] not null default current_timestamp extra ON UPDATE CURRENT_TIMESTAMP
+  primary key (actor_id, film_id)
+  foreign key fk_film_actor_actor (actor_id) references actor (actor_id) on delete restrict on update cascade
+  foreign key fk_film_actor_film (film_id) references film (film_id) on delete restrict on update cascade
+  index idx_fk_film_id (film_id)
+  options ENGINE=InnoDB DEFAULT CHARSET=utf8
+table film_category
+  column film_id integer32 [int unsigned] not null
+  column category_id integer32 [int unsigned] not null
+  column last_update datetime [timestamp] not null default current_timestamp extra ON UPDATE CURRENT_TIMESTAMP
+  primary key (film_id, category_id)
+  foreign key fk_film_category_film (film_id) references film (film_id) on delete restrict on update cascade
+  foreign key fk_film_category_category (category_id) references category (category_id) on delete restrict on update cascade
+  options ENGINE=InnoDB DEFAULT CHARSET=utf8
+table film_text
+  column film_id integer32 [int] not null
+  column title text(255) [varchar(255)] not null
+  column description text [text]
+  primary key (film_id)
+  index idx_title_description (title, description) using fulltext
+  options ENGINE=InnoDB DEFAULT CHARSET=utf8
+table inventory
+  column inventory_id integer32 [int unsigned] not null auto
+  column film_id integer32 [int unsigned] not null
+  column store_id integer32 [int unsigned] not null
+  column last_update datetime [timestamp] not null default current_timestamp extra ON UPDATE CURRENT_TIMESTAMP
+  primary key (inventory_id)
+  foreign key fk_inventory_store (store_id) references store (store_id) on delete restrict on update cascade
+  foreign key fk_inventory_film (film_id) references film (film_id) on delete restrict on update cascade
+  index idx_fk_film_id (film_id)
+  index idx_store_id_film_id (store_id, film_id)
+  options ENGINE=InnoDB DEFAULT CHARSET=utf8
+table language
+  column language_id integer32 [int unsigned] not null auto
+  column name text(20) [char(20)] not null
+  column last_update datetime [timestamp] not null default current_timestamp extra ON UPDATE CURRENT_TIMESTAMP
+  primary key (language_id)
+  options ENGINE=InnoDB DEFAULT CHARSET=utf8
+table payment
+  column payment_id integer32 [int unsigned] not null auto
+  column customer_id integer32 [int unsigned] not null
+  column staff_id integer32 [int unsigned] not null
+  column rental_id integer32 [int]
+  column amount decimal(5,2) [decimal(5,2)] not null
+  column payment_date datetime [datetime] not null
+  column last_update datetime [timestamp] default current_timestamp extra ON UPDATE CURRENT_TIMESTAMP
+  primary key (payment_id)
+  foreign key fk_payment_rental (rental_id) references rental (rental_id) on delete set null on update cascade
+  foreign key fk_payment_customer (customer_id) references customer (customer_id) on delete restrict on update cascade
+  foreign key fk_payment_staff (staff_id) references staff (staff_id) on delete restrict on update cascade
+  index idx_fk_staff_id (staff_id)
+  index idx_fk_customer_id (customer_id)
+  options ENGINE=InnoDB DEFAULT CHARSET=utf8
+table rental
+  column rental_id integer32 [int] not null auto
+  column rental_date datetime [datetime] not null
+  column inventory_id integer32 [int unsigned] not null
+  column customer_id integer32 [int unsigned] not null
+  column return_date datetime [datetime]
+  column staff_id integer32 [int unsigned] not null
+  column last_update datetime [timestamp] not null default current_timestamp extra ON UPDATE CURRENT_TIMESTAMP
+  primary key (rental_id)
+  unique (rental_date, inventory_id, customer_id)
+  foreign key fk_rental_staff (staff_id) references staff (staff_id) on delete restrict on update cascade
+  foreign key fk_rental_inventory (inventory_id) references inventory (inventory_id) on delete restrict on update cascade
+  foreign key fk_rental_customer (customer_id) references customer (customer_id) on delete restrict on update cascade
+  index idx_fk_inventory_id (inventory_id)
+  index idx_fk_customer_id (customer_id)
+  index idx_fk_staff_id (staff_id)
+  options ENGINE=InnoDB DEFAULT CHARSET=utf8
+table staff
+  column staff_id integer32 [int unsigned] not null auto
+  column first_name text(45) [varchar(45)] not null
+  column last_name text(45) [varchar(45)] not null
+  column address_id integer32 [int unsigned] not null
+  column picture binary [mediumblob]
+  column email text(50) [varchar(50)]
+  column store_id integer32 [int unsigned] not null
+  column active boolean [tinyint(1)] not null default true
+  column username text(16) [varchar(16)] not null
+  column password text(40) [varchar(40)] extra BINARY
+  column last_update datetime [timestamp] not null default current_timestamp extra ON UPDATE CURRENT_TIMESTAMP
+  primary key (staff_id)
+  foreign key fk_staff_store (store_id) references store (store_id) on delete restrict on update cascade
+  foreign key fk_staff_address (address_id) references address (address_id) on delete restrict on update cascade
+  index idx_fk_store_id (store_id)
+  index idx_fk_address_id (address_id)
+  options ENGINE=InnoDB DEFAULT CHARSET=utf8
+table store
+  column store_id integer32 [int unsigned] not null auto
+  column manager_staff_id integer32 [int unsigned] not null
+  column address_id integer32 [int unsigned] not null
+  column last_update datetime [timestamp] not null default current_timestamp extra ON UPDATE CURRENT_TIMESTAMP
+  primary key (store_id)
+  unique idx_unique_manager (manager_staff_id)
+  foreign key fk_store_staff (manager_staff_id) references staff (staff_id) on delete restrict on update cascade
+  foreign key fk_store_address (address_id) references address (address_id) on delete restrict on update cascade
+  index idx_fk_address_id (address_id)
+  options ENGINE=InnoDB DEFAULT CHARSET=utf8
+skipped trigger ins_film
+skipped trigger upd_film
+skipped trigger del_film
+skipped view customer_list
+skipped view film_list
+skipped view nicer_but_slower_film_list
+skipped view staff_list
+skipped view sales_by_store
+skipped view sales_by_film_category
+skipped view actor_info
+skipped procedure rewards_report
+skipped function get_customer_balance
+skipped procedure film_in_stock
+skipped procedure film_not_in_stock
+skipped function inventory_held_by_customer
+skipped function inventory_in_stock
+--- notes
+info note.skipped line 0 [] skipped 1 × create schema
+info note.skipped line 0 [] skipped 1 × drop schema
+info note.skipped line 0 [] skipped 6 × set
+info note.skipped line 0 [] skipped 16 × table options (engine, charset, …; kept, not compared)
+info note.skipped line 0 [] skipped 1 × use
+info note.skipped line 0 [] 16 objects outside the model are listed in Schema.Skipped and not compared
