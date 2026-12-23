@@ -85,6 +85,10 @@ func PatchTable(t *schema.Table, ch *Change) {
 		if c := column(); c != nil {
 			c.Default = ch.NewColumn.Clone().Default
 		}
+	case ColumnCollation:
+		if c := column(); c != nil {
+			c.Collation = ch.NewColumn.Collation
+		}
 	case ColumnAuto:
 		if c := column(); c != nil {
 			c.Auto, c.AutoNative = ch.NewColumn.Auto, ch.NewColumn.AutoNative

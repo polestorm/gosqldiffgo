@@ -65,6 +65,9 @@ func (c *Column) Describe() string {
 	if c.Generated {
 		out += " generated"
 	}
+	if c.Collation != "" {
+		out += " collate " + c.Collation
+	}
 	if c.Extra != "" {
 		out += " extra " + c.Extra
 	}

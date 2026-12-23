@@ -55,6 +55,7 @@ func run(args []string, stdout, stderr io.Writer) int {
 	destructive := fs.Bool("destructive", false, "write destructive changes as statements, not as comments")
 	safeOnly := fs.Bool("safe-only", false, "leave only safe changes to execute")
 	sqliteVersion := fs.String("sqlite-version", "", "the version of the SQLite library that will run the script (e.g. 3.53.3); newer versions need fewer table rebuilds (default: any version)")
+	keepCollation := fs.Bool("keep-collation", false, "a column for which NEW names no collation keeps the one it has in OLD")
 	checkByName := fs.Bool("check-by-name", false, "take check constraints with the same name as equal (for live MySQL and PostgreSQL)")
 	output := fs.String("o", "", "write to this file instead of the standard output")
 	quiet := fs.Bool("q", false, "do not write notes of the reader to the standard error")
@@ -110,7 +111,7 @@ func run(args []string, stdout, stderr io.Writer) int {
 			engine = new.Engine
 		}
 	}
-	res := diff.Compare(old, new, diff.Options{Engine: engine, CheckByName: *checkByName})
+	res := diff.Compare(old, new, diff.Options{Engine: engine, CheckByName: *checkByName, KeepCollation: *keepCollation})
 	var out []byte
 	switch *format {
 	case "list":

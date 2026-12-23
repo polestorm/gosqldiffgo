@@ -168,7 +168,19 @@ func (w writer) extra(def string, c *schema.Column) string {
 	if c.Extra != "" {
 		def += " " + c.Extra
 	}
-	return def
+	// na końcu: po CHARACTER SET z Extra w MySQL, a PostgreSQL i SQLite przyjmują COLLATE wśród ograniczeń
+	return def + w.collate(c)
+}
+
+// collate pisze COLLATE kolumny; nazwa porównania w PostgreSQL jest identyfikatorem i rozróżnia wielkość liter.
+func (w writer) collate(c *schema.Column) string {
+	switch {
+	case c.Collation == "":
+		return ""
+	case w.engine == schema.PostgreSQL:
+		return " COLLATE " + w.q(c.Collation)
+	}
+	return " COLLATE " + c.Collation
 }
 
 func constraint(w writer, name, body string) string {

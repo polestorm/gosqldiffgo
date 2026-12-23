@@ -53,6 +53,7 @@ const (
 	ColumnNullable   = "change.column-nullable" // the column may now be empty
 	ColumnDefault    = "change.column-default"
 	ColumnAuto       = "change.column-auto"      // numbering by the database switched on or off
+	ColumnCollation  = "change.column-collation" // text of the column is compared and sorted by other rules
 	ColumnGenerated  = "change.column-generated" // an ordinary column became a computed one, or the reverse
 	PrimaryKeyAdd    = "change.primary-key-add"
 	PrimaryKeyDrop   = "change.primary-key-drop"
@@ -124,6 +125,11 @@ type Options struct {
 	// comparing the conditions. Use it when one side is read from a live MySQL or PostgreSQL database: those
 	// engines store a condition rewritten, so the text of a script never matches it exactly.
 	CheckByName bool
+	// KeepCollation takes a column for which the new schema names no collation as keeping the collation it
+	// has in the old one, and Result.New then carries that collation. Use it when the new schema is built in
+	// code or comes from a source that does not know collations; without it an empty collation means the
+	// default one, and the script sets it.
+	KeepCollation bool
 }
 
 // Result is the outcome of a comparison.
@@ -307,6 +313,18 @@ func (c *comparer) table(o, n *schema.Table) {
 		}
 		if !SameDefault(oc.Default, nc.Default) {
 			column(ColumnDefault, Safe, "a default value concerns only new rows", describeDefault(oc.Default), describeDefault(nc.Default))
+		}
+		if c.opts.KeepCollation && nc.Collation == "" {
+			nc.Collation = oc.Collation
+		}
+		if !strings.EqualFold(oc.Collation, nc.Collation) {
+			name := func(s string) string {
+				if s == "" {
+					return "the default collation"
+				}
+				return s
+			}
+			column(ColumnCollation, Data, "text is compared and sorted by other rules: a unique rule may now fail, and indexes on the column are built again", name(oc.Collation), name(nc.Collation))
 		}
 		if oc.Auto != nc.Auto {
 			if nc.Auto {

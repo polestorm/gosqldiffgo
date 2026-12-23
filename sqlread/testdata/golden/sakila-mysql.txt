@@ -162,7 +162,7 @@ table staff
   column store_id integer32 [int unsigned] not null
   column active boolean [tinyint(1)] not null default true
   column username text(16) [varchar(16)] not null
-  column password text(40) [varchar(40)] extra BINARY
+  column password text(40) [varchar(40)] collate utf8mb3_bin
   column last_update datetime [timestamp] not null default current_timestamp extra ON UPDATE CURRENT_TIMESTAMP
   primary key (staff_id)
   foreign key fk_staff_store (store_id) references store (store_id) on delete restrict on update cascade

@@ -189,7 +189,7 @@ func TestForms(t *testing.T) {
 table Order
   column Id integer [integer] not null auto(autoincrement)
   column Customer integer [int] not null
-  column Code text(10) [varchar(10)] extra COLLATE NOCASE
+  column Code text(10) [varchar(10)] collate NOCASE
   column Total decimal(12,2) [decimal(12,2)] default 0
   column Paid boolean [boolean] not null default true
   column Made datetime [datetime] default current_timestamp
@@ -221,7 +221,7 @@ table Order
 			"engine mysql\n" +
 				"table t\n" +
 				"  column id integer32 [int unsigned] not null auto\n" +
-				"  column name text(50) [varchar(50)] not null default '' extra CHARACTER SET utf8mb4 COLLATE utf8mb4_bin COMMENT 'the name'\n" +
+				"  column name text(50) [varchar(50)] not null default '' collate utf8mb4_bin extra CHARACTER SET utf8mb4 COMMENT 'the name'\n" +
 				"  column flag boolean [tinyint(1)] default false\n" +
 				"  column kind other enum('a','b') not null default 'a'\n" +
 				"  column changed datetime [timestamp] not null default current_timestamp extra ON UPDATE CURRENT_TIMESTAMP\n" +

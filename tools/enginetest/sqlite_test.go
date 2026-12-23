@@ -295,7 +295,7 @@ func TestSQLiteRebuildKeepsViewsAndTriggers(t *testing.T) {
 	}
 	live := read(t, db)
 	doc := live.Table("doc")
-	if !doc.Column("n").NotNull || doc.Column("title").Extra != "COLLATE NOCASE" || len(doc.Indexes) != 1 || doc.Indexes[0].Expr == "" ||
+	if !doc.Column("n").NotNull || !strings.EqualFold(doc.Column("title").Collation, "nocase") || len(doc.Indexes) != 1 || doc.Indexes[0].Expr == "" ||
 		len(doc.Attached) != 1 || doc.Attached[0].Name != "doc_log" {
 		t.Errorf("after the rebuild:\n%s", live)
 	}

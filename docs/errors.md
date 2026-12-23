@@ -63,6 +63,7 @@ here is the usual one; where it depends on the definition, the rule is in the co
 | `change.column-nullable` | safe | the column may now be empty |
 | `change.column-default` | safe | the default value was set, changed or removed |
 | `change.column-auto` | data when switched on, safe when switched off | numbering by the database |
+| `change.column-collation` | data | the collation of a column changed; an empty name is the default collation |
 | `change.column-generated` | destructive when an ordinary column becomes computed, data in the other direction | computed column |
 | `change.primary-key-add` | data | the table gets a primary key |
 | `change.primary-key-drop` | safe | the primary key is removed |

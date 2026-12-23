@@ -54,3 +54,8 @@ Versions follow semantic versioning. In 0.x the API may change; an incompatible 
   `CHECK` from 3.53.0) and rebuilds it otherwise. **Changed:** without a version a dropped column now rebuilds
   the table. `livedb.Version` gives the version of the engine behind a connection.
 - 2026-12-23: the server tests run every pair with rows too.
+- 2026-12-23: the collation of a column is part of the model (`schema.Column.Collation`): a change of it is
+  `change.column-collation`, class data, and the script makes it on all three engines.
+  `diff.Options.KeepCollation` (`sqldiff -keep-collation`) keeps the old collation where the new schema names
+  none. **Changed:** `COLLATE` is no longer in `Column.Extra`, and a new schema without it now means the default
+  collation.

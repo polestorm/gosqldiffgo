@@ -573,6 +573,10 @@ func Resolve(s *Schema, engine Engine) (*Schema, []string) {
 		for _, c := range t.Columns {
 			if foreign {
 				c.Extra, c.AutoNative = "", ""
+				if c.Collation != "" {
+					notes = append(notes, "column "+t.Name+"."+c.Name+": the collation "+c.Collation+" is named for "+string(s.Engine)+" and is not carried over")
+					c.Collation = ""
+				}
 				if c.Generated {
 					notes = append(notes, "column "+t.Name+"."+c.Name+": the computed column becomes an ordinary one")
 					c.Generated = false
@@ -682,6 +686,38 @@ func Resolve(s *Schema, engine Engine) (*Schema, []string) {
 // single primary key column declared INTEGER is the row number, which the database gives (unless the table is
 // WITHOUT ROWID).
 func Normalize(engine Engine, t *Table) {
+	if engine == MySQL {
+		charset := tableOption(t.Options, "charset")
+		if charset == "" {
+			charset = tableOption(t.Options, "set") // CHARACTER SET
+		}
+		if strings.EqualFold(charset, "utf8") {
+			charset = "utf8mb3"
+		}
+		for _, c := range t.Columns {
+			// atrybut BINARY to porównanie binarne zestawu znaków kolumny; serwer oddaje je jako COLLATE
+			if words := strings.Fields(c.Extra); c.Collation == "" && charset != "" && !strings.Contains(strings.ToUpper(c.Extra), "CHARACTER SET") {
+				for i, w := range words {
+					if w == "BINARY" {
+						c.Collation = strings.ToLower(charset) + "_bin"
+						c.Extra = strings.Join(append(words[:i:i], words[i+1:]...), " ")
+						break
+					}
+				}
+			}
+			if len(c.Collation) > 5 && strings.EqualFold(c.Collation[:5], "utf8_") {
+				c.Collation = "utf8mb3_" + c.Collation[5:] // utf8 to dawna nazwa utf8mb3
+			}
+		}
+		// MySQL wypisuje COLLATE przy kolumnie także wtedy, gdy to porównanie domyślne tabeli
+		if own := tableOption(t.Options, "collate"); own != "" {
+			for _, c := range t.Columns {
+				if strings.EqualFold(c.Collation, own) {
+					c.Collation = ""
+				}
+			}
+		}
+	}
 	if t.PrimaryKey == nil {
 		return
 	}
@@ -700,4 +736,15 @@ func Normalize(engine Engine, t *Table) {
 			c.NotNull = true
 		}
 	}
+}
+
+// tableOption: wartość opcji tabeli MySQL zapisanej jako NAZWA=wartość albo NAZWA wartość (COLLATE, CHARSET).
+func tableOption(options, name string) string {
+	fields := strings.FieldsFunc(options, func(r rune) bool { return r == ' ' || r == '=' || r == '\t' || r == '\n' })
+	for i, f := range fields {
+		if strings.EqualFold(f, name) && i+1 < len(fields) {
+			return fields[i+1]
+		}
+	}
+	return ""
 }

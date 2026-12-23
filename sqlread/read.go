@@ -874,7 +874,16 @@ func (r *reader) column(t *schema.Table) {
 		case r.eat("check"):
 			body, _ := r.group()
 			t.Checks = append(t.Checks, &schema.Check{Name: named, Expr: r.text(body)})
-		case r.eat("collate"), r.eat("comment"), r.eat("character", "set"), r.eat("charset"), r.eat("column_format"),
+		case r.eat("collate"):
+			if r.i < len(r.toks) {
+				c.Collation = r.tok().text
+				r.i++
+				for r.i+1 < len(r.toks) && r.p(".") { // nazwa ze schematem: pg_catalog."C"
+					c.Collation = r.toks[r.i+1].text
+					r.i += 2
+				}
+			}
+		case r.eat("comment"), r.eat("character", "set"), r.eat("charset"), r.eat("column_format"),
 			r.eat("storage"), r.eat("srid"):
 			r.i++
 			extra = append(extra, r.text(r.toks[at:min(r.i, len(r.toks))]))

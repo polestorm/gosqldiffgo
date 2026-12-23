@@ -176,6 +176,50 @@ func TestServerForms(t *testing.T) {
 	expect(t, "mysql default names", myBare, "DROP FOREIGN KEY `t_ibfk_1`", "DROP INDEX `a`", "DROP CHECK `t_chk_1`", "DROP PRIMARY KEY")
 }
 
+// TestCollation: zmiana porównania kolumny jest zmianą klasy data i ma polecenie w każdym silniku; z
+// KeepCollation nowy schemat, który o porównaniu milczy, zostawia je, także gdy kolumna jest przepisywana.
+// REQ: DIFF-008
+func TestCollation(t *testing.T) {
+	forms := []struct {
+		engine   schema.Engine
+		old, new string
+		parts    []string
+	}{
+		{schema.PostgreSQL, `create table t (a text collate "C", b text collate "C", c text);`, `create table t (a text collate "POSIX", b text, c text collate "C");`,
+			[]string{`ALTER TABLE "t" ALTER COLUMN "a" TYPE TEXT COLLATE "POSIX";`, `ALTER COLUMN "b" TYPE TEXT COLLATE "default";`, `ALTER COLUMN "c" TYPE TEXT COLLATE "C";`,
+				"data change.column-collation t.a: C -> POSIX", "t.b: C -> the default collation"}},
+		{schema.MySQL, "create table t (a varchar(9) collate utf8mb4_bin, b varchar(9) collate utf8mb4_bin, c varchar(9)) collate=utf8mb4_bin;",
+			"create table t (a varchar(9) collate utf8mb4_polish_ci, b varchar(9), c varchar(9)) collate=utf8mb4_bin;",
+			[]string{"MODIFY COLUMN `a` VARCHAR(9) COLLATE utf8mb4_polish_ci;", "!`b`", "!`c`"}},
+		{schema.SQLite, `create table t (a text collate nocase, b text);`, `create table t (a text, b text collate rtrim);`,
+			[]string{"gosqldiff_new_t", `"a" TEXT,`, `"b" TEXT COLLATE rtrim`}},
+	}
+	for _, f := range forms {
+		expect(t, string(f.engine), alter(t, f.engine, f.old, f.new, Options{SQLiteVersion: "3.53.0"}), f.parts...)
+	}
+	read := func(src string) *schema.Schema {
+		res, err := sqlread.Read([]byte(src), sqlread.Options{Engine: schema.MySQL})
+		if err != nil {
+			t.Fatal(err)
+		}
+		return res.Schema
+	}
+	old := read("create table t (a varchar(9) collate utf8mb4_bin, b varchar(9) collate utf8mb4_bin);")
+	new := read("create table t (a varchar(20), b varchar(9) collate utf8mb4_polish_ci);")
+	res := diff.Compare(old, new, diff.Options{KeepCollation: true})
+	if len(res.Changes) != 2 || res.Changes[0].Code != diff.ColumnType || res.Changes[1].Code != diff.ColumnCollation {
+		t.Fatalf("KeepCollation: want a type change of a and a collation change of b, got:\n%s", res)
+	}
+	sc, err := Alter(res, Options{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	expect(t, "KeepCollation", sc.String(), "MODIFY COLUMN `a` VARCHAR(20) COLLATE utf8mb4_bin", "MODIFY COLUMN `b` VARCHAR(9) COLLATE utf8mb4_polish_ci")
+	if left := diff.Compare(res.Patch(nil), new, diff.Options{KeepCollation: true}); len(left.Changes) != 0 {
+		t.Errorf("KeepCollation: the patched schema differs:\n%s", left)
+	}
+}
+
 // TestSQLiteForms: SQLite dostaje ALTER TABLE tam, gdzie wystarcza, a przebudowę tam, gdzie nie.
 // REQ: DDL-004 DDL-007
 func TestSQLiteForms(t *testing.T) {

@@ -330,6 +330,12 @@ func (p *plan) postgresql() {
 			default:
 				p.emit(ch, alter(ch.Table)+col()+"SET DEFAULT "+w.defaultSQL(ch.NewColumn))
 			}
+		case diff.ColumnCollation:
+			to := w.collate(ch.NewColumn)
+			if to == "" {
+				to = ` COLLATE "default"`
+			}
+			p.emit(ch, alter(ch.Table)+col()+"TYPE "+w.typeSQL(ch.NewColumn)+to)
 		case diff.ColumnAuto:
 			switch {
 			case ch.NewColumn.Auto && ch.NewColumn.AutoNative == "always":
@@ -493,7 +499,7 @@ func (p *plan) mysql() {
 		var order []string
 		for _, ch := range mine {
 			switch ch.Code {
-			case diff.ColumnType, diff.ColumnNotNull, diff.ColumnNullable, diff.ColumnAuto, diff.ColumnDefault:
+			case diff.ColumnType, diff.ColumnNotNull, diff.ColumnNullable, diff.ColumnAuto, diff.ColumnCollation, diff.ColumnDefault:
 				key := schema.Fold(ch.Object)
 				if rewritten[key] == nil {
 					c := inherit(ch.OldColumn, ch.OldColumn)
@@ -507,7 +513,7 @@ func (p *plan) mysql() {
 		for _, ch := range mine {
 			key := schema.Fold(ch.Object)
 			switch ch.Code {
-			case diff.ColumnType, diff.ColumnNotNull, diff.ColumnNullable, diff.ColumnAuto:
+			case diff.ColumnType, diff.ColumnNotNull, diff.ColumnNullable, diff.ColumnAuto, diff.ColumnCollation:
 				if p.enabled(ch) {
 					diff.PatchTable(&schema.Table{Columns: []*schema.Column{rewritten[key]}}, ch)
 					needModify[key] = true
@@ -549,7 +555,7 @@ func (p *plan) mysql() {
 			case diff.ColumnGenerated:
 				use(ch, &columnDrops, "DROP COLUMN "+name)
 				use(ch, &adds, "ADD COLUMN "+w.column(t, ch.NewColumn))
-			case diff.ColumnType, diff.ColumnNotNull, diff.ColumnNullable, diff.ColumnAuto:
+			case diff.ColumnType, diff.ColumnNotNull, diff.ColumnNullable, diff.ColumnAuto, diff.ColumnCollation:
 				if !p.enabled(ch) {
 					// zmiana niedozwolona: pokazujemy, jak wyglądałaby kolumna po niej
 					c := inherit(ch.OldColumn, ch.NewColumn)

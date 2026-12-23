@@ -1,6 +1,7 @@
 -- note: column film.rating: the type other enum('G','PG','PG-13','R','NC-17') has no counterpart in postgresql and becomes text
 -- note: column film.special_features: the type other set('Trailers','Commentaries','Deleted Scenes','Behind the Scenes') has no counterpart in postgresql and becomes text
 -- note: table film_text: the index idx_title_description becomes a plain index
+-- note: column staff.password: the collation utf8mb3_bin is named for mysql and is not carried over
 -- note: table inventory: the index idx_fk_film_id is named inventory_idx_fk_film_id, because postgresql needs index names that differ in the whole schema
 -- note: table rental: the index idx_fk_customer_id is named rental_idx_fk_customer_id, because postgresql needs index names that differ in the whole schema
 -- note: table rental: the index idx_fk_staff_id is named rental_idx_fk_staff_id, because postgresql needs index names that differ in the whole schema

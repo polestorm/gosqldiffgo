@@ -133,7 +133,11 @@ type Column struct {
 	AutoNative string
 	// Generated marks a computed column; its expression is in Extra. Its values are never copied.
 	Generated bool
-	// Extra holds attributes outside the model in the syntax of the schema's engine (COLLATE, COMMENT,
+	// Collation is the name of the collation written with COLLATE; empty means the default of the column
+	// (of its type, table or database). It is compared without regard to case. Collations are named
+	// differently in every engine, so Resolve drops it when the schema is carried over to another engine.
+	Collation string
+	// Extra holds attributes outside the model in the syntax of the schema's engine (CHARACTER SET, COMMENT,
 	// ON UPDATE, GENERATED ALWAYS AS …). It is written back when the column is created or rewritten for the
 	// same engine and is not compared.
 	Extra string

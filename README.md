@@ -111,7 +111,9 @@ Not released; there is no tag yet. The API may change before v0.1.0.
 - The classes are a judgement about types and constraints, not about your rows: a `data` change may succeed or
   fail depending on what the table holds.
 - A MySQL script cannot be rolled back as a whole: MySQL ends the transaction at every schema change.
-- Attributes outside the model cannot be removed with this library, only kept.
+- The collation of a column is compared; comments, `CHARACTER SET`, `ON UPDATE` and table options are kept when
+  a column or a table is rewritten but a change of them alone is not reported, so they cannot be removed with
+  this library.
 - Fuzzing: see [docs/test-log.md](docs/test-log.md) for every campaign and what it found.
 
 ## The test corpus

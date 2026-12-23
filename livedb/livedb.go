@@ -219,7 +219,9 @@ const (
 		FROM pg_catalog.pg_class c JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace
 		WHERE n.nspname = current_schema() AND c.relkind IN ('r', 'p', 'v', 'm', 'S') ORDER BY c.relname`
 	pgColumns = `SELECT c.relname, a.attname, pg_catalog.format_type(a.atttypid, a.atttypmod), a.attnotnull::text,
-		pg_catalog.pg_get_expr(d.adbin, d.adrelid), a.attidentity::text, a.attgenerated::text
+		pg_catalog.pg_get_expr(d.adbin, d.adrelid), a.attidentity::text, a.attgenerated::text,
+		(SELECT co.collname FROM pg_catalog.pg_collation co JOIN pg_catalog.pg_type ty ON ty.oid = a.atttypid
+			WHERE co.oid = a.attcollation AND a.attcollation <> ty.typcollation)
 		FROM pg_catalog.pg_attribute a JOIN pg_catalog.pg_class c ON c.oid = a.attrelid
 		JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace
 		LEFT JOIN pg_catalog.pg_attrdef d ON d.adrelid = a.attrelid AND d.adnum = a.attnum
@@ -300,6 +302,9 @@ func postgresqlScript(tables, columns, constraints, indexes [][]string) (string,
 		}
 		if notNull {
 			line += " NOT NULL"
+		}
+		if len(c) > 7 && c[7] != "" { // porównanie inne niż domyślne dla typu
+			line += " COLLATE " + q(c[7])
 		}
 		byTable[table] = append(byTable[table], line)
 	}

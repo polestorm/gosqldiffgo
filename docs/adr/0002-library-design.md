@@ -24,7 +24,7 @@ Data: 2026-12-23. Każdy punkt jest trzymany w jednym miejscu kodu (podanym w na
 5. **Nazwy porównujemy bez wielkości liter ASCII** na każdym silniku; PostgreSQL sprowadza nazwę bez
    cudzysłowu do małych liter już przy czytaniu skryptu. Dwie tabele różniące się tylko wielkością liter to
    błąd schematu. (`schema.Fold`)
-6. **Czego model nie opisuje, tego nie gubimy przy przepisywaniu**: `Column.Extra` (`COLLATE`, `COMMENT`,
+6. **Czego model nie opisuje, tego nie gubimy przy przepisywaniu**: `Column.Extra` (`CHARACTER SET`, `COMMENT`,
    `ON UPDATE`, wyrażenie kolumny liczonej), `Table.Options` (`WITHOUT ROWID`, `STRICT`, `ENGINE=`),
    `Index.Extra` (`WHERE`), wyzwalacze SQLite (`Table.Attached`). Są zapisywane z powrotem dla tego samego
    silnika i **nie są porównywane**: sama ich zmiana nie daje zmiany na liście, a gdy kolumna albo tabela jest
@@ -32,6 +32,13 @@ Data: 2026-12-23. Każdy punkt jest trzymany w jednym miejscu kodu (podanym w na
    starego** (`inherit` w `ddl/alter.go`). Powód: nowy schemat bywa budowany w kodzie i nie zna np. `COLLATE`
    ani wyzwalaczy; przepisanie kolumny nie może ich po cichu zdjąć. Skutek: atrybutu spoza modelu nie da się
    tą biblioteką usunąć (pytanie otwarte 11).
+   **[U] 2026-12-23: `COLLATE` kolumny i warunek indeksu częściowego są porównywane** (właściciel zgodził
+   się na propozycję sesji). `Column.Collation` jest częścią modelu: zmiana to `change.column-collation`
+   klasy data (inne reguły porównania mogą złamać `unique`), pusta nazwa znaczy porównanie domyślne i skrypt
+   je wtedy ustawia. Dla schematów budowanych w kodzie, które porównań nie znają, jest
+   `diff.Options.KeepCollation` (dawna reguła dziedziczenia, teraz jawna). Warunek indeksu częściowego był
+   porównywany już wcześniej (`sameIndex`). Komentarze, `CHARACTER SET`, `ON UPDATE` i opcje tabeli zostają
+   zachowywane i nieporównywane.
 7. **Czytnik jest nowy, wierny schematowi**, nie przeróbką `sqlimport`: tamten upraszczał do sześciu typów
    slogic, tu zostają typy rodzime, nazwy ograniczeń, klucze obce z kilku kolumn, `on update`, indeksy
    z wyrażeniem. Z `sqlimport` pochodzi sposób dzielenia skryptu na polecenia i rozpoznawania silnika.
