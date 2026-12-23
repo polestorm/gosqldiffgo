@@ -42,8 +42,11 @@ z `~/.claude/CLAUDE.md` (nie powtarzamy ich tutaj).
 - Commit lokalny po każdym skończonym etapie, bez pytania (interpretacja sesji SLOGIC polecenia właściciela
   z 2026-12-23: „niech praca będzie wykonana bez mojej ingerencji”; do potwierdzenia przy odbiorze). Przed
   commitem `gofmt`, `go vet ./...`, `go test ./...`, także w modułach `tools/` i `cmd/`.
-- Zdalnego repozytorium nie ma i sesja go nie zakłada: żadnego `git push`, `gh repo create` ani tagów do
-  decyzji właściciela (pytanie otwarte 8).
+- Zdalne repozytorium: prywatne `github.com/polestorm/gosqldiffgo`, założone 2026-12-23 za zgodą właściciela
+  („tak załóż, wypchnij podpisz”: repozytorium, push gałęzi `main` i podpisany tag `v0.1.0`). Tag stawiamy po
+  ukończonych 24 h rdzenia obu fuzzerów na kandydacie. Upublicznienie i kolejne wydania to osobne decyzje.
+  GitHub Actions nie ruszyły (2026-12-23: konto ma zablokowane przebiegi przez rozliczenia), więc Linux
+  i Windows sprawdza na razie tylko `GOOS=… go vet` lokalnie i kampania fuzzingu na P16 (linux/amd64).
 - Tabela porównania z konkurencją jest od 2026-12-23 (zgoda właściciela na instalację Atlas, sqldef, Skeema,
   migra jako czarnych skrzynek): program `tools/compare`, metoda `docs/methodology.md`, surowy wynik
   `docs/comparison-raw.txt`. Liczb w README nie poprawiamy ręcznie: po zmianie kodu, wersji albo metody
