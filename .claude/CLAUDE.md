@@ -5,11 +5,12 @@ innych narzędzi. Projekt rodziny go*go, przeznaczony do publikacji: obowiązuj�
 z `~/.claude/CLAUDE.md` (nie powtarzamy ich tutaj).
 
 - Sesja: „SQLDIFF”. Katalog przygotowała 2026-12-23 sesja SLOGIC na zlecenie właściciela.
-- Stan (2026-12-23): etapy 0–9 z `docs/roadmap.md` zrobione, commity lokalne, bez tagu. Pakiety `schema`,
+- Stan (2026-12-23): wydane **v0.1.0** (podpisany tag; właściciel zdecydował wydać przed końcem kampanii
+  fuzzingu na kandydacie, znalezisko to v0.1.1: `docs/test-log.md`). Etapy 0–10 z `docs/roadmap.md` zrobione. Pakiety `schema`,
   `sqlread`, `diff`, `ddl`, `livedb`, `report`; moduły `cmd/sqldiff`, `tools/enginetest`, `tools/xsdcheck`.
   Dowód na silniku: SQLite 3.53.3, a od zgody właściciela z 2026-12-23 także lokalny MySQL 9.6.0
   i PostgreSQL 19.0 (`SQLDIFF_TEST_MYSQL='root@tcp(127.0.0.1:3306)/'`,
-  `SQLDIFF_TEST_POSTGRES="postgres://$USER@127.0.0.1:5432/postgres"`). Etap 10 czeka na właściciela.
+  `SQLDIFF_TEST_POSTGRES="postgres://$USER@127.0.0.1:5432/postgres"`).
   Zacznij od `docs/roadmap.md`, `docs/adr/0002-library-design.md`, `docs/adr/open-questions.md`,
   `docs/testing.md`, `docs/test-log.md`.
 - Testy modułów pobocznych: `cd tools/enginetest && GOPROXY=off go test .`, tak samo `tools/xsdcheck`

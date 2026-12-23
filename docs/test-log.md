@@ -2,6 +2,25 @@
 
 Releases, fuzzing campaigns and corpus runs, one entry each. Entries are added, never corrected.
 
+## Releases
+
+### v0.1.0, 2026-12-23
+
+- Library code as in commit `46d44fe`; the commits after it up to the tag change only `tools/`, `cmd/` tests and
+  documents. No module of the family is a dependency of the library; `tools/xsdcheck` uses goxsdgo v0.8.0
+  (with goxmlgo v0.6.0).
+- Tests at the tag: `go test ./...` in the main module and in `cmd/sqldiff`, `tools/xsdcheck`, `tools/enginetest`
+  (SQLite 3.53.3, MySQL 9.6.0, PostgreSQL 19.0, all local), Go 1.26.6 darwin/arm64. `go vet` passes for
+  linux/amd64 and windows/amd64; the tests were not run there, because GitHub Actions did not start (the
+  account's billing) and no other machine was used for them.
+- Fuzzing, **an exception to acceptance criterion K7** (24 core hours a fuzzer on the release candidate),
+  decided by the owner on 2026-12-23 so that the projects waiting for the library are not held up: the tag was
+  made while the campaign on `46d44fe` (P16, both fuzzers, 8 workers each, planned 6 h) was running, about
+  1 h 20 min in, nothing found so far. Completed before it, each 24 core hours without a finding, on earlier
+  code: `sqlread.FuzzRead` at `9e737e0` and `306a2a3`, `ddl.FuzzAlter` at `44d32ba`. The result of the
+  running campaign is added below when it ends; a finding is fixed in v0.1.1.
+- Comparison with other tools: [comparison-raw.txt](comparison-raw.txt), measured at `fb09bdf`.
+
 ## Fuzzing
 
 Rules: campaigns run on the family's fuzzing stations through `fuzzboard submit`; time is counted in core

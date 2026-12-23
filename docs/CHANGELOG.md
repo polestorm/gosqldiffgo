@@ -5,6 +5,12 @@ Versions follow semantic versioning. In 0.x the API may change; an incompatible 
 
 ## Unreleased
 
+Nothing yet.
+
+## v0.1.0 (2026-12-23)
+
+The first release. The tag is signed.
+
 - 2026-12-23: the repository is set up: scope and acceptance criteria (ADR 0001), the plan, the provenance rules.
 - 2026-12-23: package `schema`: the model of a schema, the types of the three engines in canonical form
   (`ParseNative`, `NativeFor`, `SameType`, `Resolve`), `Validate`.
