@@ -29,8 +29,9 @@ z `~/.claude/CLAUDE.md` (nie powtarzamy ich tutaj).
   `sqldiff_test_…`, które test sam zakłada i usuwa. Na tych serwerach są jego bazy: niczego innego nie
   czytamy ani nie zmieniamy. SQLite (plik w katalogu tymczasowym
   albo pamięć) wolno zawsze.
-- Cudzych narzędzi do porównywania schematów nie instalujemy bez zgody i nigdy nie czytamy ich kodu
-  (`docs/provenance.md`).
+- Cudze narzędzia do porównywania schematów uruchamiamy tylko jako czarne skrzynki i nigdy nie czytamy ich
+  kodu (`docs/provenance.md`). Zainstalowane za zgodą właściciela z 2026-12-23: Atlas, sqldef, Skeema (Homebrew),
+  migra (pip); kolejne wymagają nowej zgody.
 - Fuzzing tylko według reguł wspólnych: krótkie sprawdzenie lokalnie (do 2 minut, `-parallel 2`), kampanie
   przez `fuzzboard submit`; stacji M4 nie wybieramy.
 - Nowy kod błędu trafia do `docs/errors.md`; pilnuje tego test (do założenia w etapie 0).
@@ -43,4 +44,7 @@ z `~/.claude/CLAUDE.md` (nie powtarzamy ich tutaj).
   commitem `gofmt`, `go vet ./...`, `go test ./...`, także w modułach `tools/` i `cmd/`.
 - Zdalnego repozytorium nie ma i sesja go nie zakłada: żadnego `git push`, `gh repo create` ani tagów do
   decyzji właściciela (pytanie otwarte 8).
-- Tabela porównania z konkurencją czeka na zgodę na instalację cudzych narzędzi (ADR 0001 pkt 15).
+- Tabela porównania z konkurencją jest od 2026-12-23 (zgoda właściciela na instalację Atlas, sqldef, Skeema,
+  migra jako czarnych skrzynek): program `tools/compare`, metoda `docs/methodology.md`, surowy wynik
+  `docs/comparison-raw.txt`. Liczb w README nie poprawiamy ręcznie: po zmianie kodu, wersji albo metody
+  powtarzamy przebieg. migra jest w środowisku Pythona poza repozytorium (przepis w metodologii).

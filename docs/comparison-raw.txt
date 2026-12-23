@@ -1,0 +1,293 @@
+# gosqldiffgo comparison, raw result
+# date: 2026-12-23 09:46 CET; gosqldiffgo commit: fb09bdf; method: docs/methodology.md
+# command: cd tools/compare && SQLDIFF_TEST_MYSQL=… SQLDIFF_TEST_POSTGRES=… GOPROXY=off go run . -migra V/bin/migra
+# versions: atlas v1.4.9-cec5078-canary; sqldef 3.11.32 (7e7bdb0); skeema version 1.14.2-community; migra 3.0.1663481299; SQLite 3.53.3, MySQL 9.6.0, PostgreSQL 19.0
+# candidate | engine | pair | rows | outcome | detail
+gosqldiffgo | sqlite | 01-add-table | empty | reached | 
+gosqldiffgo | sqlite | 01-add-table | rows | reached | 
+atlas | sqlite | 01-add-table | empty | reached | 
+atlas | sqlite | 01-add-table | rows | reached | 
+sqldef | sqlite | 01-add-table | empty | reached | 
+sqldef | sqlite | 01-add-table | rows | reached | 
+gosqldiffgo | sqlite | 02-drop-table | empty | reached | 
+gosqldiffgo | sqlite | 02-drop-table | rows | reached | 
+atlas | sqlite | 02-drop-table | empty | reached | 
+atlas | sqlite | 02-drop-table | rows | reached | 
+sqldef | sqlite | 02-drop-table | empty | reached | 
+sqldef | sqlite | 02-drop-table | rows | reached | 
+gosqldiffgo | sqlite | 03-add-columns | empty | reached | 
+gosqldiffgo | sqlite | 03-add-columns | rows | failed | livedb.exec: statement 5 failed: constraint failed: NOT NULL constraint failed: gosqldiff_new_product.code (1299)
+atlas | sqlite | 03-add-columns | empty | reached | 
+atlas | sqlite | 03-add-columns | rows | failed | exit status 1
+sqldef | sqlite | 03-add-columns | empty | differs | 2 line(s), first: unexpected: column | product | added | datetime | 0 | current_timestamp | 0
+sqldef | sqlite | 03-add-columns | rows | failed | exit status 1
+gosqldiffgo | sqlite | 04-drop-column | empty | reached | 
+gosqldiffgo | sqlite | 04-drop-column | rows | reached | 
+atlas | sqlite | 04-drop-column | empty | reached | 
+atlas | sqlite | 04-drop-column | rows | reached | 
+sqldef | sqlite | 04-drop-column | empty | reached | 
+sqldef | sqlite | 04-drop-column | rows | reached | 
+gosqldiffgo | sqlite | 05-column-types | empty | reached | 
+gosqldiffgo | sqlite | 05-column-types | rows | reached | 
+atlas | sqlite | 05-column-types | empty | reached | 
+atlas | sqlite | 05-column-types | rows | reached | 
+sqldef | sqlite | 05-column-types | empty | differs | 12 line(s), first: unexpected: column | item | big | bigint | 0 | <null> | 0
+sqldef | sqlite | 05-column-types | rows | differs | 12 line(s), first: unexpected: column | item | big | bigint | 0 | <null> | 0
+gosqldiffgo | sqlite | 06-null-default | empty | reached | 
+gosqldiffgo | sqlite | 06-null-default | rows | reached | 
+atlas | sqlite | 06-null-default | empty | reached | 
+atlas | sqlite | 06-null-default | rows | reached | 
+sqldef | sqlite | 06-null-default | empty | differs | 10 line(s), first: unexpected: column | account | credit | decimal | 0 | 0 | 0
+sqldef | sqlite | 06-null-default | rows | differs | 10 line(s), first: unexpected: column | account | credit | decimal | 0 | 0 | 0
+gosqldiffgo | sqlite | 07-primary-key | empty | reached | 
+gosqldiffgo | sqlite | 07-primary-key | rows | reached | 
+atlas | sqlite | 07-primary-key | empty | differs | 6 line(s), first: unexpected: column | line | part | integer | 1 | <null> | 3
+atlas | sqlite | 07-primary-key | rows | differs | 6 line(s), first: unexpected: column | line | part | integer | 1 | <null> | 3
+sqldef | sqlite | 07-primary-key | empty | failed | exit status 1
+sqldef | sqlite | 07-primary-key | rows | failed | exit status 1
+gosqldiffgo | sqlite | 08-unique-check | empty | reached | 
+gosqldiffgo | sqlite | 08-unique-check | rows | reached | 
+atlas | sqlite | 08-unique-check | empty | reached | 
+atlas | sqlite | 08-unique-check | rows | reached | 
+sqldef | sqlite | 08-unique-check | empty | failed | exit status 1
+sqldef | sqlite | 08-unique-check | rows | failed | exit status 1
+gosqldiffgo | sqlite | 09-foreign-keys | empty | reached | 
+gosqldiffgo | sqlite | 09-foreign-keys | rows | reached | 
+atlas | sqlite | 09-foreign-keys | empty | reached | 
+atlas | sqlite | 09-foreign-keys | rows | reached | 
+sqldef | sqlite | 09-foreign-keys | empty | differs | 4 line(s), first: unexpected: foreign key | book | author | author_id | id | NO ACTION | NO ACTION
+sqldef | sqlite | 09-foreign-keys | rows | differs | 4 line(s), first: unexpected: foreign key | book | author | author_id | id | NO ACTION | NO ACTION
+gosqldiffgo | sqlite | 10-indexes | empty | reached | 
+gosqldiffgo | sqlite | 10-indexes | rows | reached | 
+atlas | sqlite | 10-indexes | empty | reached | 
+atlas | sqlite | 10-indexes | rows | reached | 
+sqldef | sqlite | 10-indexes | empty | reached | 
+sqldef | sqlite | 10-indexes | rows | reached | 
+gosqldiffgo | sqlite | 11-rename-table | empty | reached | 
+gosqldiffgo | sqlite | 11-rename-table | rows | reached | 
+atlas | sqlite | 11-rename-table | empty | reached | 
+atlas | sqlite | 11-rename-table | rows | reached | 
+sqldef | sqlite | 11-rename-table | empty | reached | 
+sqldef | sqlite | 11-rename-table | rows | reached | 
+gosqldiffgo | sqlite | 12-shop | empty | reached | 
+gosqldiffgo | sqlite | 12-shop | rows | reached | 
+atlas | sqlite | 12-shop | empty | reached | 
+atlas | sqlite | 12-shop | rows | reached | 
+sqldef | sqlite | 12-shop | empty | differs | 7 line(s), first: unexpected: column | order_line | qty | integer | 1 | 1 | 0
+sqldef | sqlite | 12-shop | rows | differs | 7 line(s), first: unexpected: column | order_line | qty | integer | 1 | 1 | 0
+gosqldiffgo | mysql | 01-add-table | empty | reached | 
+gosqldiffgo | mysql | 01-add-table | rows | reached | 
+atlas | mysql | 01-add-table | empty | reached | 
+atlas | mysql | 01-add-table | rows | reached | 
+sqldef | mysql | 01-add-table | empty | reached | 
+sqldef | mysql | 01-add-table | rows | reached | 
+skeema | mysql | 01-add-table | empty | reached | 
+skeema | mysql | 01-add-table | rows | reached | 
+gosqldiffgo | mysql | 02-drop-table | empty | reached | 
+gosqldiffgo | mysql | 02-drop-table | rows | reached | 
+atlas | mysql | 02-drop-table | empty | reached | 
+atlas | mysql | 02-drop-table | rows | reached | 
+sqldef | mysql | 02-drop-table | empty | reached | 
+sqldef | mysql | 02-drop-table | rows | reached | 
+skeema | mysql | 02-drop-table | empty | reached | 
+skeema | mysql | 02-drop-table | rows | reached | 
+gosqldiffgo | mysql | 03-add-columns | empty | reached | 
+gosqldiffgo | mysql | 03-add-columns | rows | reached | 
+atlas | mysql | 03-add-columns | empty | reached | 
+atlas | mysql | 03-add-columns | rows | reached | 
+sqldef | mysql | 03-add-columns | empty | reached | 
+sqldef | mysql | 03-add-columns | rows | reached | 
+skeema | mysql | 03-add-columns | empty | reached | 
+skeema | mysql | 03-add-columns | rows | reached | 
+gosqldiffgo | mysql | 04-drop-column | empty | reached | 
+gosqldiffgo | mysql | 04-drop-column | rows | reached | 
+atlas | mysql | 04-drop-column | empty | reached | 
+atlas | mysql | 04-drop-column | rows | reached | 
+sqldef | mysql | 04-drop-column | empty | reached | 
+sqldef | mysql | 04-drop-column | rows | reached | 
+skeema | mysql | 04-drop-column | empty | reached | 
+skeema | mysql | 04-drop-column | rows | reached | 
+gosqldiffgo | mysql | 05-column-types | empty | reached | 
+gosqldiffgo | mysql | 05-column-types | rows | reached | 
+atlas | mysql | 05-column-types | empty | reached | 
+atlas | mysql | 05-column-types | rows | reached | 
+sqldef | mysql | 05-column-types | empty | reached | 
+sqldef | mysql | 05-column-types | rows | reached | 
+skeema | mysql | 05-column-types | empty | reached | 
+skeema | mysql | 05-column-types | rows | reached | 
+gosqldiffgo | mysql | 06-null-default | empty | reached | 
+gosqldiffgo | mysql | 06-null-default | rows | reached | 
+atlas | mysql | 06-null-default | empty | reached | 
+atlas | mysql | 06-null-default | rows | reached | 
+sqldef | mysql | 06-null-default | empty | reached | 
+sqldef | mysql | 06-null-default | rows | reached | 
+skeema | mysql | 06-null-default | empty | reached | 
+skeema | mysql | 06-null-default | rows | reached | 
+gosqldiffgo | mysql | 07-primary-key | empty | reached | 
+gosqldiffgo | mysql | 07-primary-key | rows | reached | 
+atlas | mysql | 07-primary-key | empty | reached | 
+atlas | mysql | 07-primary-key | rows | reached | 
+sqldef | mysql | 07-primary-key | empty | reached | 
+sqldef | mysql | 07-primary-key | rows | reached | 
+skeema | mysql | 07-primary-key | empty | reached | 
+skeema | mysql | 07-primary-key | rows | reached | 
+gosqldiffgo | mysql | 08-unique-check | empty | reached | 
+gosqldiffgo | mysql | 08-unique-check | rows | reached | 
+atlas | mysql | 08-unique-check | empty | reached | 
+atlas | mysql | 08-unique-check | rows | reached | 
+sqldef | mysql | 08-unique-check | empty | reached | 
+sqldef | mysql | 08-unique-check | rows | reached | 
+skeema | mysql | 08-unique-check | empty | reached | 
+skeema | mysql | 08-unique-check | rows | reached | 
+gosqldiffgo | mysql | 09-foreign-keys | empty | reached | 
+gosqldiffgo | mysql | 09-foreign-keys | rows | reached | 
+atlas | mysql | 09-foreign-keys | empty | reached | 
+atlas | mysql | 09-foreign-keys | rows | reached | 
+sqldef | mysql | 09-foreign-keys | empty | failed | exit status 1
+sqldef | mysql | 09-foreign-keys | rows | failed | exit status 1
+skeema | mysql | 09-foreign-keys | empty | reached | 
+skeema | mysql | 09-foreign-keys | rows | reached | 
+gosqldiffgo | mysql | 10-indexes | empty | reached | 
+gosqldiffgo | mysql | 10-indexes | rows | reached | 
+atlas | mysql | 10-indexes | empty | reached | 
+atlas | mysql | 10-indexes | rows | reached | 
+sqldef | mysql | 10-indexes | empty | reached | 
+sqldef | mysql | 10-indexes | rows | reached | 
+skeema | mysql | 10-indexes | empty | reached | 
+skeema | mysql | 10-indexes | rows | reached | 
+gosqldiffgo | mysql | 11-rename-table | empty | reached | 
+gosqldiffgo | mysql | 11-rename-table | rows | reached | 
+atlas | mysql | 11-rename-table | empty | reached | 
+atlas | mysql | 11-rename-table | rows | reached | 
+sqldef | mysql | 11-rename-table | empty | reached | 
+sqldef | mysql | 11-rename-table | rows | reached | 
+skeema | mysql | 11-rename-table | empty | reached | 
+skeema | mysql | 11-rename-table | rows | reached | 
+gosqldiffgo | mysql | 12-shop | empty | reached | 
+gosqldiffgo | mysql | 12-shop | rows | reached | 
+atlas | mysql | 12-shop | empty | reached | 
+atlas | mysql | 12-shop | rows | reached | 
+sqldef | mysql | 12-shop | empty | failed | exit status 1
+sqldef | mysql | 12-shop | rows | failed | exit status 1
+skeema | mysql | 12-shop | empty | reached | 
+skeema | mysql | 12-shop | rows | reached | 
+gosqldiffgo | postgresql | 01-add-table | empty | reached | 
+gosqldiffgo | postgresql | 01-add-table | rows | reached | 
+atlas | postgresql | 01-add-table | empty | reached | 
+atlas | postgresql | 01-add-table | rows | reached | 
+sqldef | postgresql | 01-add-table | empty | reached | 
+sqldef | postgresql | 01-add-table | rows | reached | 
+migra | postgresql | 01-add-table | empty | reached | 
+migra | postgresql | 01-add-table | rows | reached | 
+gosqldiffgo | postgresql | 02-drop-table | empty | reached | 
+gosqldiffgo | postgresql | 02-drop-table | rows | reached | 
+atlas | postgresql | 02-drop-table | empty | reached | 
+atlas | postgresql | 02-drop-table | rows | reached | 
+sqldef | postgresql | 02-drop-table | empty | reached | 
+sqldef | postgresql | 02-drop-table | rows | reached | 
+migra | postgresql | 02-drop-table | empty | reached | 
+migra | postgresql | 02-drop-table | rows | reached | 
+gosqldiffgo | postgresql | 03-add-columns | empty | reached | 
+gosqldiffgo | postgresql | 03-add-columns | rows | failed | livedb.exec: statement 5 failed: ERROR: column "code" of relation "product" contains null values (SQLSTATE 23502)
+atlas | postgresql | 03-add-columns | empty | reached | 
+atlas | postgresql | 03-add-columns | rows | failed | exit status 1
+sqldef | postgresql | 03-add-columns | empty | reached | 
+sqldef | postgresql | 03-add-columns | rows | failed | exit status 1
+migra | postgresql | 03-add-columns | empty | reached | 
+migra | postgresql | 03-add-columns | rows | failed | ERROR: column "code" of relation "product" contains null values (SQLSTATE 23502)
+gosqldiffgo | postgresql | 04-drop-column | empty | reached | 
+gosqldiffgo | postgresql | 04-drop-column | rows | reached | 
+atlas | postgresql | 04-drop-column | empty | reached | 
+atlas | postgresql | 04-drop-column | rows | reached | 
+sqldef | postgresql | 04-drop-column | empty | reached | 
+sqldef | postgresql | 04-drop-column | rows | reached | 
+migra | postgresql | 04-drop-column | empty | reached | 
+migra | postgresql | 04-drop-column | rows | reached | 
+gosqldiffgo | postgresql | 05-column-types | empty | reached | 
+gosqldiffgo | postgresql | 05-column-types | rows | reached | 
+atlas | postgresql | 05-column-types | empty | failed | exit status 1
+atlas | postgresql | 05-column-types | rows | failed | exit status 1
+sqldef | postgresql | 05-column-types | empty | failed | exit status 1
+sqldef | postgresql | 05-column-types | rows | failed | exit status 1
+migra | postgresql | 05-column-types | empty | reached | 
+migra | postgresql | 05-column-types | rows | reached | 
+gosqldiffgo | postgresql | 06-null-default | empty | reached | 
+gosqldiffgo | postgresql | 06-null-default | rows | reached | 
+atlas | postgresql | 06-null-default | empty | reached | 
+atlas | postgresql | 06-null-default | rows | reached | 
+sqldef | postgresql | 06-null-default | empty | reached | 
+sqldef | postgresql | 06-null-default | rows | reached | 
+migra | postgresql | 06-null-default | empty | reached | 
+migra | postgresql | 06-null-default | rows | reached | 
+gosqldiffgo | postgresql | 07-primary-key | empty | reached | 
+gosqldiffgo | postgresql | 07-primary-key | rows | reached | 
+atlas | postgresql | 07-primary-key | empty | reached | 
+atlas | postgresql | 07-primary-key | rows | reached | 
+sqldef | postgresql | 07-primary-key | empty | reached | 
+sqldef | postgresql | 07-primary-key | rows | reached | 
+migra | postgresql | 07-primary-key | empty | reached | 
+migra | postgresql | 07-primary-key | rows | reached | 
+gosqldiffgo | postgresql | 08-unique-check | empty | differs | 2 line(s), first: unexpected: index | member | CREATE UNIQUE INDEX ON public.member USING btree (card)
+gosqldiffgo | postgresql | 08-unique-check | rows | differs | 2 line(s), first: unexpected: index | member | CREATE UNIQUE INDEX ON public.member USING btree (card)
+atlas | postgresql | 08-unique-check | empty | reached | 
+atlas | postgresql | 08-unique-check | rows | reached | 
+sqldef | postgresql | 08-unique-check | empty | reached | 
+sqldef | postgresql | 08-unique-check | rows | reached | 
+migra | postgresql | 08-unique-check | empty | reached | 
+migra | postgresql | 08-unique-check | rows | reached | 
+gosqldiffgo | postgresql | 09-foreign-keys | empty | reached | 
+gosqldiffgo | postgresql | 09-foreign-keys | rows | reached | 
+atlas | postgresql | 09-foreign-keys | empty | reached | 
+atlas | postgresql | 09-foreign-keys | rows | reached | 
+sqldef | postgresql | 09-foreign-keys | empty | reached | 
+sqldef | postgresql | 09-foreign-keys | rows | reached | 
+migra | postgresql | 09-foreign-keys | empty | reached | 
+migra | postgresql | 09-foreign-keys | rows | reached | 
+gosqldiffgo | postgresql | 10-indexes | empty | reached | 
+gosqldiffgo | postgresql | 10-indexes | rows | reached | 
+atlas | postgresql | 10-indexes | empty | reached | 
+atlas | postgresql | 10-indexes | rows | reached | 
+sqldef | postgresql | 10-indexes | empty | reached | 
+sqldef | postgresql | 10-indexes | rows | reached | 
+migra | postgresql | 10-indexes | empty | reached | 
+migra | postgresql | 10-indexes | rows | reached | 
+gosqldiffgo | postgresql | 11-rename-table | empty | reached | 
+gosqldiffgo | postgresql | 11-rename-table | rows | reached | 
+atlas | postgresql | 11-rename-table | empty | reached | 
+atlas | postgresql | 11-rename-table | rows | reached | 
+sqldef | postgresql | 11-rename-table | empty | reached | 
+sqldef | postgresql | 11-rename-table | rows | reached | 
+migra | postgresql | 11-rename-table | empty | reached | 
+migra | postgresql | 11-rename-table | rows | reached | 
+gosqldiffgo | postgresql | 12-shop | empty | reached | 
+gosqldiffgo | postgresql | 12-shop | rows | reached | 
+atlas | postgresql | 12-shop | empty | reached | 
+atlas | postgresql | 12-shop | rows | reached | 
+sqldef | postgresql | 12-shop | empty | reached | 
+sqldef | postgresql | 12-shop | rows | reached | 
+migra | postgresql | 12-shop | empty | reached | 
+migra | postgresql | 12-shop | rows | reached | 
+
+# summary: candidate | engine | rows | reached / tasks
+atlas | mysql | empty | 12 / 12
+atlas | mysql | rows | 12 / 12
+atlas | postgresql | empty | 11 / 12
+atlas | postgresql | rows | 10 / 12
+atlas | sqlite | empty | 11 / 12
+atlas | sqlite | rows | 10 / 12
+gosqldiffgo | mysql | empty | 12 / 12
+gosqldiffgo | mysql | rows | 12 / 12
+gosqldiffgo | postgresql | empty | 11 / 12
+gosqldiffgo | postgresql | rows | 10 / 12
+gosqldiffgo | sqlite | empty | 12 / 12
+gosqldiffgo | sqlite | rows | 11 / 12
+migra | postgresql | empty | 12 / 12
+migra | postgresql | rows | 11 / 12
+skeema | mysql | empty | 12 / 12
+skeema | mysql | rows | 12 / 12
+sqldef | mysql | empty | 10 / 12
+sqldef | mysql | rows | 10 / 12
+sqldef | postgresql | empty | 11 / 12
+sqldef | postgresql | rows | 10 / 12
+sqldef | sqlite | empty | 5 / 12
+sqldef | sqlite | rows | 5 / 12

@@ -59,3 +59,5 @@ Versions follow semantic versioning. In 0.x the API may change; an incompatible 
   `diff.Options.KeepCollation` (`sqldiff -keep-collation`) keeps the old collation where the new schema names
   none. **Changed:** `COLLATE` is no longer in `Column.Extra`, and a new schema without it now means the default
   collation.
+- 2026-12-23: the comparison with Atlas, sqldef, Skeema and migra: `tools/compare`, `docs/methodology.md`,
+  `docs/comparison-raw.txt`, and the table in the README.

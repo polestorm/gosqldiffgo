@@ -39,6 +39,9 @@ jobs:
       - name: command
         working-directory: cmd/sqldiff
         run: go test ./...
+      - name: comparison program builds
+        working-directory: tools/compare
+        run: go vet ./...
       - name: race detector
         if: matrix.os == 'ubuntu-latest' && matrix.go == 'stable'
         run: go test -race -short ./...

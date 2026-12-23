@@ -5,7 +5,7 @@ Pytania, których sesja nie rozstrzyga sama. Przy każdym stoi, co przyjęto tym
 | # | Pytanie | Przyjęte tymczasowo |
 |---|---|---|
 | 1 | Czy testy mogą biec na lokalnym MySQL i PostgreSQL właściciela, na bazach `sqldiff_test_…` zakładanych i usuwanych przez test? | **Rozstrzygnięte 2026-12-23: właściciel zgodził się** („tak, oczywiście”). Testy biegną na lokalnych serwerach wyłącznie w bazach `sqldiff_test_<pid>_<n>`. |
-| 2 | Czy wolno zainstalować cudze narzędzia (Atlas, sqldef, Skeema, migra) jako czarne skrzynki do porównania? | Nie instalujemy; README ma tabelę zamiarów bez liczb. |
+| 2 | Czy wolno zainstalować cudze narzędzia (Atlas, sqldef, Skeema, migra) jako czarne skrzynki do porównania? | **Rozstrzygnięte 2026-12-23: właściciel się zgodził.** Zainstalowane i zmierzone: Atlas, sqldef, Skeema, migra (`docs/methodology.md`, `docs/comparison-raw.txt`). |
 | 3 | Wskazówki przemianowania: czy autor ma móc powiedzieć „kolumna A to dawna B”, a jeśli tak, to gdzie (plik obok schematu, komentarz w skrypcie, argument)? | Brak wskazówek; para usunięcie plus dodanie z adnotacją „możliwe przemianowanie” w raporcie. |
 | 4 | Klasy zmian `safe` / `data` / `destructive`: czy podział i nazwy są dobre? | Jak w ADR 0001 pkt 4. |
 | 5 | Zmiany niszczące w skrypcie: komentarz (jak przyjęto) czy osobny drugi skrypt? | Komentarz z wyjaśnieniem. Właściciel 2026-12-23: wynik to skrypt do samodzielnego uruchomienia plus osobny plik z całością zmian dla innych narzędzi (jest: raport XML), „chyba że jeden plik ALTER z komentarzami naszego dialektu”. Jest jedno i drugie; do rozstrzygnięcia, czy stała postać komentarzy ma być opisana jako kontrakt. |

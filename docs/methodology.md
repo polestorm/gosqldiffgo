@@ -79,7 +79,7 @@ pair. The source code of the other tools was not read (see [provenance.md](prove
   it classifies each change and leaves destructive ones as comments unless asked, is tested in its own tests,
   not here.
 - **Views, triggers, routines, sequences, partitions, other schemas.** gosqldiffgo does not compare them, and
-  the pairs do not contain them. Atlas, Skeema and migra handle more kinds of objects than this library.
+  the pairs do not contain them. The other tools handle kinds of objects this library does not.
 - **Other versions** of the engines and of the tools, and MariaDB.
 
 ## Repeating it

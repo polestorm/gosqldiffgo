@@ -40,3 +40,10 @@ Every borrowed script is listed here and in `NOTICE` with its source, commit, ch
 - `sqlread/testdata/sakila`: the schema scripts of the Sakila sample database in three dialects, BSD License
   and BSD 2-Clause License; source, commit and checksums in `sqlread/testdata/sakila/README.md`. Copied from
   goslogicgo (`sqlimport/testdata/sakila`, commit `6813a74`), unchanged.
+
+## Tools run as black boxes
+
+Installed with the owner's consent of 2026-12-23 and run by `tools/compare` as programs only: Atlas, sqldef
+(`mysqldef`, `psqldef`, `sqlite3def`), Skeema and migra, in the versions listed in
+[methodology.md](methodology.md). What was looked at: their command-line help and what they print. Their
+source code, tests and documentation of internals were not read.
