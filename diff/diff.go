@@ -379,7 +379,7 @@ func (c *comparer) table(o, n *schema.Table) {
 		found := false
 		for i, of := range o.ForeignKeys {
 			if usedFK[i] || !schema.SameColumns(of.Columns, nf.Columns) || !schema.SameName(of.RefTable, nf.RefTable) ||
-				!schema.SameColumns(c.res.Old.RefColumns(of), c.res.New.RefColumns(nf)) {
+				!sameTarget(c.res.Old.RefColumns(of), c.res.New.RefColumns(nf)) {
 				continue
 			}
 			usedFK[i], found = true, true
@@ -644,4 +644,10 @@ func backsForeignKey(t *schema.Table, x *schema.Index) bool {
 		}
 	}
 	return false
+}
+
+// sameTarget: te same kolumny celu klucza obcego. Klucz, który kolumn nie podaje i wskazuje na tabelę spoza
+// schematu albo bez klucza głównego, nie mówi, na co wskazuje: wtedy rozstrzygają kolumny i tabela.
+func sameTarget(a, b []string) bool {
+	return len(a) == 0 || len(b) == 0 || schema.SameColumns(a, b)
 }

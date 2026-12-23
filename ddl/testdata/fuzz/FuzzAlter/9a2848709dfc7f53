@@ -1,0 +1,4 @@
+go test fuzz v1
+[]byte("CREATE TABLE puBlisher(id KEY );CREATE TABLE Book(p REFERENCES puBlisher)")
+[]byte("CREATE TABLE Book(p REFERENCES puBlisher(id))")
+byte('c')

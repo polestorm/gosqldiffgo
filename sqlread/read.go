@@ -197,7 +197,11 @@ func (r *reader) text(toks []token) string {
 	if len(toks) == 0 {
 		return ""
 	}
-	return squeeze(r.src[toks[0].pos:toks[len(toks)-1].end])
+	from, to := toks[0].pos, toks[len(toks)-1].end
+	if from < 0 || to > len(r.src) || from >= to {
+		return "" // znacznik końca polecenia nie ma tekstu
+	}
+	return squeeze(r.src[from:to])
 }
 
 // squeeze zamienia ciągi odstępów poza napisami na jedną spację.
@@ -786,7 +790,12 @@ func (r *reader) column(t *schema.Table) {
 		for r.i < len(r.toks) && !r.p("]") {
 			r.i++
 		}
-		r.i++
+		if r.i < len(r.toks) {
+			r.i++
+		}
+	}
+	if r.i > len(r.toks) {
+		r.i = len(r.toks)
 	}
 	typeText := r.text(r.toks[start:r.i])
 	if r.engine == schema.PostgreSQL && strings.HasPrefix(typeText, `"`) {

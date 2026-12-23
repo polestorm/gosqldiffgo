@@ -35,3 +35,6 @@ Versions follow semantic versioning. In 0.x the API may change; an incompatible 
   both spellings as the same type (found by the first fuzzing campaign).
 - 2026-12-23: README in the layout of the family, with a table of features (no numbers, no comparison yet) and
   a runnable example in package `ddl`.
+- 2026-12-23: two fixes from fuzzing: the reader no longer panics on a column type with an unterminated `[`;
+  a foreign key that names no target columns and whose target cannot be resolved is the same key as one that
+  names them.

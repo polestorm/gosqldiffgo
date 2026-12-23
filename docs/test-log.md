@@ -29,3 +29,12 @@ The station of the three checks above named "M4" is the owner's Mac.
 ## Corpus runs
 
 No run yet.
+| 2026-12-23 | `c15619e` | `sqlread.FuzzRead` | M5 Pro (darwin/arm64) | 01:05–01:15 | 600 s (of 80 min planned) | 6 | 1.0 | 23 844 888 | a panic in the reader: a column type with an unterminated `[` at the end of `ALTER TABLE … ADD` moved past the last token. Stopped at the finding; fixed after `65c1ad2`. |
+| 2026-12-23 | `1ad91ad` | `ddl.FuzzAlter` | M5 Pro (darwin/arm64) | 01:15–01:16 | 47 s (of 40 min planned) | 12 | 0.16 | 764 371 | a foreign key that names no target columns and points to a table outside the schema compared as different from the same key with the columns named. Stopped at the finding; fixed after `65c1ad2`. |
+| 2026-12-23 | `65c1ad2` | `ddl.FuzzAlter` | M5 Pro (darwin/arm64) | 01:16–01:23 | 428 s (of 160 min planned) | 6 | 0.71 | 12 806 730 | the same foreign-key finding, another input |
+| 2026-12-23 | `65c1ad2` | `sqlread.FuzzRead` | M5 Pro (darwin/arm64) | 01:16–01:45 | 1700 s (of 160 min planned) | 6 | 2.8 | 152 438 459 | the same reader panic, another input |
+
+None of these four runs reached its planned time, so none counts towards the 24 core hours per fuzzer of the
+acceptance criteria. The four inputs are kept in `testdata/fuzz` of the two packages.
+
+Local check after both fixes: `ddl.FuzzAlter`, owner's Mac, 2 workers, 110 s, 287 296 executions, nothing found.
