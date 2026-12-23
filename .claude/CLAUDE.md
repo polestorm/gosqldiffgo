@@ -7,8 +7,9 @@ z `~/.claude/CLAUDE.md` (nie powtarzamy ich tutaj).
 - Sesja: „SQLDIFF”. Katalog przygotowała 2026-12-23 sesja SLOGIC na zlecenie właściciela.
 - Stan (2026-12-23): etapy 0–9 z `docs/roadmap.md` zrobione, commity lokalne, bez tagu. Pakiety `schema`,
   `sqlread`, `diff`, `ddl`, `livedb`, `report`; moduły `cmd/sqldiff`, `tools/enginetest`, `tools/xsdcheck`.
-  Dowód na silniku jest tylko dla SQLite; MySQL i PostgreSQL nie były uruchomione na serwerze (testy czekają
-  na `SQLDIFF_TEST_MYSQL` / `SQLDIFF_TEST_POSTGRES` i zgodę właściciela). Etap 10 czeka na właściciela.
+  Dowód na silniku: SQLite 3.53.3, a od zgody właściciela z 2026-12-23 także lokalny MySQL 9.6.0
+  i PostgreSQL 19.0 (`SQLDIFF_TEST_MYSQL='root@tcp(127.0.0.1:3306)/'`,
+  `SQLDIFF_TEST_POSTGRES="postgres://$USER@127.0.0.1:5432/postgres"`). Etap 10 czeka na właściciela.
   Zacznij od `docs/roadmap.md`, `docs/adr/0002-library-design.md`, `docs/adr/open-questions.md`,
   `docs/testing.md`, `docs/test-log.md`.
 - Testy modułów pobocznych: `cd tools/enginetest && GOPROXY=off go test .`, tak samo `tools/xsdcheck`
@@ -24,8 +25,9 @@ z `~/.claude/CLAUDE.md` (nie powtarzamy ich tutaj).
 - Sterowniki baz tylko w osobnych modułach w `tools/` i `cmd/`, nigdy w bibliotece. Używamy wersji, które są
   już w lokalnej pamięci modułów (`modernc.org/sqlite` v1.56.0, `github.com/go-sql-driver/mysql` v1.11.0,
   `github.com/jackc/pgx/v5` v5.13.0), z `GOPROXY=off`; niczego nowego nie pobieramy bez zgody właściciela.
-- Testy na lokalnych serwerach MySQL i PostgreSQL właściciela wymagają jego zgody (pytanie otwarte 1). Na tych
-  serwerach są jego bazy; do czasu zgody nie łączymy się z nimi wcale. SQLite (plik w katalogu tymczasowym
+- Testy na lokalnych serwerach MySQL i PostgreSQL właściciela: zgoda z 2026-12-23, wyłącznie na bazy
+  `sqldiff_test_…`, które test sam zakłada i usuwa. Na tych serwerach są jego bazy: niczego innego nie
+  czytamy ani nie zmieniamy. SQLite (plik w katalogu tymczasowym
   albo pamięć) wolno zawsze.
 - Cudzych narzędzi do porównywania schematów nie instalujemy bez zgody i nigdy nie czytamy ich kodu
   (`docs/provenance.md`).

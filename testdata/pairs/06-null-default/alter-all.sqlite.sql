@@ -1,3 +1,4 @@
+-- note: the version of SQLite is not given: tables are rebuilt where only a newer version changes them in place (DROP COLUMN from 3.35.0; NOT NULL and CHECK from 3.53.0)
 -- note: the script switches foreign keys off before its transaction and on after it; leave the last line out when the connection works with foreign keys off
 
 -- tables are rebuilt: foreign keys are switched off for the transaction and checked before it ends

@@ -100,10 +100,14 @@ The codes of errors, notes and changes are listed in [docs/errors.md](docs/error
 
 Not released; there is no tag yet. The API may change before v0.1.0.
 
-- Proven on a real engine: **SQLite only** (3.53.3). Every pair of the test corpus is created, changed by the
-  generated script, read back and compared, with and without rows.
-- **MySQL and PostgreSQL have not been run on a server.** Expect differences in how a server spells a check
-  condition or a default; `diff.Options.CheckByName` exists for the first of these.
+- Proven on real engines: SQLite 3.53.3, MySQL 9.6.0 and PostgreSQL 19.0 (one local server each). Every pair
+  of the test corpus is created, changed by the generated script, read back and compared, with and without
+  rows. Older servers and MariaDB have not been tried.
+- A server may still spell a check condition in a way the comparison does not recognise;
+  `diff.Options.CheckByName` exists for that.
+- For SQLite the script rebuilds a table unless it is told the version of the library that will run it
+  (`ddl.Options.SQLiteVersion`, `sqldiff -sqlite-version`): `DROP COLUMN` needs 3.35.0, `NOT NULL` and `CHECK`
+  changes need 3.53.0. Changes of a type, a default or a key always rebuild the table.
 - The classes are a judgement about types and constraints, not about your rows: a `data` change may succeed or
   fail depending on what the table holds.
 - A MySQL script cannot be rolled back as a whole: MySQL ends the transaction at every schema change.

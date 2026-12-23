@@ -162,30 +162,77 @@ func serverPairs(t *testing.T, engine schema.Engine) {
 	}
 	for _, p := range testkit.Pairs(t, pairsDir) {
 		for _, v := range variants {
-			name := p.Name + "/" + v.name
-			db := s.fresh(t)
-			if !s.create(t, db, p.Old) {
-				continue
-			}
-			res := diff.Compare(s.read(t, db), p.New, diff.Options{Engine: engine})
-			sc, err := ddl.Alter(res, v.opts)
-			if err != nil {
-				t.Fatal(err)
-			}
-			want := res.Patch(v.allow)
-			if err := livedb.ApplyDB(ctx, db, sc); err != nil {
-				t.Errorf("%s: %v\n%s", name, err, sc)
-				continue
-			}
-			live := s.read(t, db)
-			if left := diff.Compare(live, want, diff.Options{Engine: engine}); len(ownIndexes(engine, left)) != 0 {
-				t.Errorf("%s: after the script the database still differs:\n%s\n%s", name, left, sc)
-			}
-			if left := diff.Compare(want, live, diff.Options{Engine: engine}); len(ownIndexes(engine, left)) != 0 {
-				t.Errorf("%s: after the script the database has more than the script was to make:\n%s", name, left)
+			for _, withData := range []bool{false, true} {
+				if withData && p.DataSQL == "" {
+					continue
+				}
+				name := p.Name + "/" + v.name
+				if withData {
+					name += "/with rows"
+				}
+				db := s.fresh(t)
+				if !s.create(t, db, p.Old) {
+					continue
+				}
+				if withData {
+					for _, st := range strings.Split(p.DataSQL, ";\n") {
+						if strings.TrimSpace(st) == "" {
+							continue
+						}
+						if _, err := db.ExecContext(ctx, st); err != nil {
+							t.Fatalf("%s: rows: %v", name, err)
+						}
+					}
+				}
+				before := s.counts(t, db, p.Old)
+				res := diff.Compare(s.read(t, db), p.New, diff.Options{Engine: engine})
+				sc, err := ddl.Alter(res, v.opts)
+				if err != nil {
+					t.Fatal(err)
+				}
+				want := res.Patch(v.allow)
+				err = livedb.ApplyDB(ctx, db, sc)
+				// MySQL wypełnia nową kolumnę not null bez wartości domyślnej zerem albo pustym napisem
+				if reason, expected := failsOnData[p.Name]; expected && withData && !v.opts.SafeOnly && engine != schema.MySQL {
+					if err == nil {
+						t.Errorf("%s: the script must fail (%s)", name, reason)
+					}
+					continue
+				}
+				if err != nil {
+					t.Errorf("%s: %v\n%s", name, err, sc)
+					continue
+				}
+				live := s.read(t, db)
+				if left := diff.Compare(live, want, diff.Options{Engine: engine}); len(ownIndexes(engine, left)) != 0 {
+					t.Errorf("%s: after the script the database still differs:\n%s\n%s", name, left, sc)
+				}
+				if left := diff.Compare(want, live, diff.Options{Engine: engine}); len(ownIndexes(engine, left)) != 0 {
+					t.Errorf("%s: after the script the database has more than the script was to make:\n%s", name, left)
+				}
+				after := s.counts(t, db, want)
+				for table, n := range before {
+					if m, kept := after[table]; kept && m != n {
+						t.Errorf("%s: table %s had %d rows and has %d", name, table, n, m)
+					}
+				}
 			}
 		}
 	}
+}
+
+// counts: liczba wierszy każdej tabeli schematu.
+func (s *server) counts(t *testing.T, db *sql.DB, sch *schema.Schema) map[string]int {
+	t.Helper()
+	out := map[string]int{}
+	for _, tb := range sch.Tables {
+		var n int
+		if err := db.QueryRowContext(ctx, "SELECT COUNT(*) FROM "+ddl.Quote(s.engine, tb.Name)).Scan(&n); err != nil {
+			t.Fatal(err)
+		}
+		out[schema.Fold(tb.Name)] = n
+	}
+	return out
 }
 
 // ownIndexes zwraca zmiany bez indeksów, którymi MySQL sam zarządza: pod klucz obcy zakłada własny indeks,

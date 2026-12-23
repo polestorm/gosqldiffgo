@@ -153,6 +153,13 @@ func (p *plan) sqlite() {
 		sc.add(Statement{SQL: "PRAGMA legacy_alter_table=ON", Kind: Pragma,
 			Comment: "views and triggers that name a rebuilt table are left as they are while the table is replaced"})
 	}
+	if p.older {
+		if p.opts.SQLiteVersion == "" {
+			sc.note("the version of SQLite is not given: tables are rebuilt where only a newer version changes them in place (DROP COLUMN from 3.35.0; NOT NULL and CHECK from 3.53.0)")
+		} else {
+			sc.note("written for SQLite " + p.opts.SQLiteVersion + ": tables are rebuilt where only a newer version changes them in place (DROP COLUMN from 3.35.0; NOT NULL and CHECK from 3.53.0)")
+		}
+	}
 	sc.add(Statement{SQL: "BEGIN", Kind: Begin})
 	sc.Statements = append(sc.Statements, body...)
 	if rebuilt {
@@ -177,6 +184,13 @@ func (p *plan) sqliteTable(old, new *schema.Table, mine []*diff.Change) (rebuild
 		}
 	}
 	keep := func(x *schema.Index) bool { return !dropped[schema.Fold(x.Name)] }
+	since := func(major, minor int) bool { // to, co umie dopiero dana wersja SQLite
+		if p.opts.sqliteAtLeast(major, minor) {
+			return true
+		}
+		p.older = true
+		return false
+	}
 	simple := func(ch *diff.Change) bool {
 		switch ch.Code {
 		case diff.IndexAdd, diff.IndexDrop, diff.IndexChange:
@@ -188,7 +202,13 @@ func (p *plan) sqliteTable(old, new *schema.Table, mine []*diff.Change) (rebuild
 		case diff.ColumnAdd:
 			return addable(ch.NewColumn)
 		case diff.ColumnDrop:
-			return droppable(old, ch.OldColumn.Name, keep)
+			return droppable(old, ch.OldColumn.Name, keep) && since(3, 35)
+		case diff.ColumnNotNull, diff.ColumnNullable:
+			return since(3, 53)
+		case diff.CheckAdd:
+			return since(3, 53)
+		case diff.CheckDrop:
+			return ch.OldCheck.Name != "" && since(3, 53)
 		}
 		return false
 	}
@@ -215,6 +235,26 @@ func (p *plan) sqliteTable(old, new *schema.Table, mine []*diff.Change) (rebuild
 				p.emit(ch, table+"ADD COLUMN "+w.column(new, ch.NewColumn))
 			case !simple(ch):
 				p.emit(ch, "") // zmiana niedozwolona, która wymagałaby przebudowy tabeli
+			}
+		}
+		for _, ch := range mine {
+			if !simple(ch) {
+				continue
+			}
+			column := table + "ALTER COLUMN " + w.q(ch.Object) + " "
+			switch ch.Code {
+			case diff.ColumnNotNull:
+				p.emit(ch, column+"SET NOT NULL")
+			case diff.ColumnNullable:
+				p.emit(ch, column+"DROP NOT NULL")
+			case diff.CheckDrop:
+				p.emit(ch, table+"DROP CONSTRAINT "+w.q(ch.OldCheck.Name))
+			case diff.CheckAdd:
+				name := ""
+				if ch.NewCheck.Name != "" {
+					name = "CONSTRAINT " + w.q(ch.NewCheck.Name) + " "
+				}
+				p.emit(ch, table+"ADD "+name+"CHECK ("+ch.NewCheck.Expr+")")
 			}
 		}
 		for _, ch := range mine {

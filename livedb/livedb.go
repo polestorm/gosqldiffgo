@@ -102,6 +102,32 @@ func Read(ctx context.Context, db Queryer, engine schema.Engine) (*Result, error
 	return &Result{Schema: res.Schema, Notes: res.Warnings(), DDL: text}, nil
 }
 
+// Version returns the version of the engine behind the connection, as the engine gives it: sqlite_version()
+// for SQLite ("3.53.3"), version() for MySQL, server_version for PostgreSQL. For SQLite it is the version of
+// the library that this connection uses, which is what ddl.Options.SQLiteVersion asks for when the script
+// will run on the same connection.
+func Version(ctx context.Context, db Queryer, engine schema.Engine) (string, error) {
+	query := ""
+	switch engine {
+	case schema.SQLite:
+		query = "SELECT sqlite_version()"
+	case schema.MySQL:
+		query = "SELECT version()"
+	case schema.PostgreSQL:
+		query = "SHOW server_version"
+	default:
+		return "", &Error{Code: ErrEngine, Message: fmt.Sprintf("unknown engine %q", string(engine)), Statement: -1}
+	}
+	got, err := rows(ctx, db, query)
+	if err != nil {
+		return "", err
+	}
+	if len(got) == 0 || len(got[0]) == 0 {
+		return "", &Error{Code: ErrQuery, Message: "the engine gave no version", Statement: -1, SQL: query}
+	}
+	return got[0][0], nil
+}
+
 // rows wykonuje zapytanie i oddaje wiersze jako napisy; NULL to pusty napis.
 func rows(ctx context.Context, db Queryer, query string, args ...any) ([][]string, error) {
 	rs, err := db.QueryContext(ctx, query, args...)

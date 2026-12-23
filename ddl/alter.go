@@ -2,6 +2,7 @@ package ddl
 
 import (
 	"fmt"
+	"strconv"
 	"strings"
 
 	"github.com/polestorm/gosqldiffgo/diff"
@@ -29,6 +30,26 @@ type Options struct {
 	Destructive bool
 	// SafeOnly leaves only the changes of class safe; it wins over Destructive.
 	SafeOnly bool
+	// SQLiteVersion is the version of the SQLite library that will run the script, as sqlite_version() gives
+	// it ("3.53.3"). The script then uses what that version can do in place: ALTER TABLE … DROP COLUMN from
+	// 3.35.0, and ALTER COLUMN … SET/DROP NOT NULL, ADD CONSTRAINT … CHECK and DROP CONSTRAINT from 3.53.0.
+	// Empty means the version is not known: the script rebuilds the table wherever an older library would
+	// have to, which works on every version. Other engines ignore it.
+	SQLiteVersion string
+}
+
+// sqliteAtLeast: czy podana wersja SQLite to co najmniej major.minor; nieznana i nieczytelna to nie.
+func (o Options) sqliteAtLeast(major, minor int) bool {
+	parts := strings.Split(strings.TrimSpace(o.SQLiteVersion), ".")
+	if len(parts) < 2 {
+		return false
+	}
+	a, err1 := strconv.Atoi(parts[0])
+	b, err2 := strconv.Atoi(parts[1])
+	if err1 != nil || err2 != nil {
+		return false
+	}
+	return a > major || a == major && b >= minor
 }
 
 func (o Options) allows(class diff.Class) bool {
@@ -73,6 +94,7 @@ type plan struct {
 	w         writer
 	sc        *Script
 	commented map[*diff.Change]bool // zmiany, które mają już swój komentarz w skrypcie
+	older     bool                  // SQLite: przebudowa tam, gdzie nowsza wersja zmieniłaby tabelę w miejscu
 }
 
 func (p *plan) enabled(ch *diff.Change) bool { return p.opts.allows(ch.Class) }

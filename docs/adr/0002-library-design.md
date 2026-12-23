@@ -77,8 +77,15 @@ Data: 2026-12-23. Każdy punkt jest trzymany w jednym miejscu kodu (podanym w na
     `PRAGMA foreign_keys=OFF` przed nią, `PRAGMA foreign_key_check` przed jej końcem i `PRAGMA
     legacy_alter_table=ON` na czas przebudowy. To ostatnie wyszło z testu na silniku (2026-12-23, SQLite
     3.53.3): bez niego `RENAME` odmawia, gdy widok odwołuje się do tabeli, której przez chwilę nie ma.
-    `ALTER TABLE … ALTER COLUMN … SET/DROP NOT NULL` (SQLite 3.53.0, 2026-04-09) nie używamy w v0.1: baza
-    odbiorcy może mieć starszy silnik, a przebudowa działa wszędzie (pytanie otwarte 12).
+    **[U] 2026-12-23: o wyborze między zmianą w miejscu a przebudową rozstrzyga wersja SQLite** (właściciel:
+    „powinno sprawdzać, która wersja, i w zależności od tego stosować nowe wygodne funkcje lub starą żmudną
+    przebudowę”). `ddl.Options.SQLiteVersion`: `DROP COLUMN` od 3.35.0; `ALTER COLUMN … SET/DROP NOT NULL`,
+    `ADD CONSTRAINT … CHECK` i `DROP CONSTRAINT` od 3.53.0 (sprawdzone na silniku 3.53.3; numer 3.53.0 dla
+    tych poleceń pochodzi z opisu wydania, starszych silników nie mieliśmy pod ręką). Bez wersji: przebudowa,
+    która działa wszędzie, z uwagą w skrypcie. SQLite to biblioteka, więc wersję zna ten, kto wykona skrypt:
+    program bierze ją z własnego połączenia (`livedb.Version`), a polecenie `sqldiff` dostaje ją przełącznikiem
+    `-sqlite-version`, bo wersja wbudowana w `sqldiff` nic nie mówi o programie, który skrypt uruchomi.
+    Zmiany typu, wartości domyślnej, kluczy i `check` bez nazwy nadal wymagają przebudowy na każdej wersji.
 18. **Schemat z żywej bazy czytamy tak, jak silnik sam go zapisuje**, i tym samym czytnikiem co skrypty:
     SQLite z kolumny `sql` w `sqlite_master`, MySQL z `SHOW CREATE TABLE`, PostgreSQL z definicji, które
     daje katalog (`format_type`, `pg_get_expr`, `pg_get_constraintdef`, `pg_get_indexdef`), złożonych w skrypt
@@ -105,5 +112,5 @@ Data: 2026-12-23. Każdy punkt jest trzymany w jednym miejscu kodu (podanym w na
     Raport nie zawiera czasu ani nazwy maszyny (litera D). Odczytu raportu z XML biblioteka nie ma: odbiorca
     w Go dostaje strukturę wprost, a inne narzędzia czytają XML według schematu (pytanie otwarte 15).
 24. **Polecenie `sqldiff` tylko czyta.** Skryptu nie wykonuje, pliku SQLite otwiera w trybie tylko do odczytu.
-    Wykonanie to decyzja programu albo człowieka (`livedb.Apply` w bibliotece); przełącznik `-apply` to pytanie
-    otwarte 16. Moduł `cmd/sqldiff` jest osobny, bo zawiera sterowniki.
+    Wykonanie to decyzja programu albo człowieka (`livedb.Apply` w bibliotece); przełącznik `-apply` odpadł
+    decyzją właściciela z 2026-12-23 (pytanie 16). Moduł `cmd/sqldiff` jest osobny, bo zawiera sterowniki.

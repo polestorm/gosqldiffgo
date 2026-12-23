@@ -139,7 +139,7 @@ var failsOnData = map[string]string{
 
 // TestSQLiteAlter: dla każdej pary wykonanie skryptu daje bazę bez różnic względem tego, co skrypt miał zrobić,
 // a dane przeżywają (K3). Trzy skrypty: tylko zmiany bezpieczne, domyślny (bez niszczących) i ze wszystkim.
-// REQ: DDL-004 DDL-005 LIVE-002
+// REQ: DDL-004 DDL-005 DDL-007 LIVE-002 LIVE-006
 func TestSQLiteAlter(t *testing.T) {
 	variants := []struct {
 		name  string
@@ -149,6 +149,17 @@ func TestSQLiteAlter(t *testing.T) {
 		{"safe only", ddl.Options{SafeOnly: true}, func(c *diff.Change) bool { return c.Class == diff.Safe }},
 		{"default", ddl.Options{}, func(c *diff.Change) bool { return c.Class != diff.Destructive }},
 		{"destructive", ddl.Options{Destructive: true}, nil},
+	}
+	// te same trzy odmiany raz bez wersji (przebudowa wszędzie, gdzie musiałaby ją robić stara biblioteka) i raz
+	// z wersją silnika, na którym biegnie test (zmiany w miejscu, które ta wersja umie)
+	version, err := livedb.Version(ctx, open(t), schema.SQLite)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, v := range variants[:3] {
+		v.name += "/sqlite " + version
+		v.opts.SQLiteVersion = version
+		variants = append(variants, v)
 	}
 	for _, p := range testkit.Pairs(t, pairsDir) {
 		for _, v := range variants {

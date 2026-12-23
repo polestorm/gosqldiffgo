@@ -49,3 +49,8 @@ Versions follow semantic versioning. In 0.x the API may change; an incompatible 
   gives back as `(_utf8mb4'G')` is read as text; MySQL sets a default of the current moment with `MODIFY COLUMN`;
   a schema carried over to MySQL loses indexes on `text` columns and `SET NULL` on columns that are not null,
   with a note for each.
+- 2026-12-23: `ddl.Options.SQLiteVersion` (`sqldiff -sqlite-version`): with the version of the SQLite library
+  given, the script changes a table in place where that version can (`DROP COLUMN` from 3.35.0; `NOT NULL` and
+  `CHECK` from 3.53.0) and rebuilds it otherwise. **Changed:** without a version a dropped column now rebuilds
+  the table. `livedb.Version` gives the version of the engine behind a connection.
+- 2026-12-23: the server tests run every pair with rows too.

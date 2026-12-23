@@ -54,6 +54,7 @@ func run(args []string, stdout, stderr io.Writer) int {
 	dialect := fs.String("dialect", "", "the dialect of the scripts given as files, when it should not be detected")
 	destructive := fs.Bool("destructive", false, "write destructive changes as statements, not as comments")
 	safeOnly := fs.Bool("safe-only", false, "leave only safe changes to execute")
+	sqliteVersion := fs.String("sqlite-version", "", "the version of the SQLite library that will run the script (e.g. 3.53.3); newer versions need fewer table rebuilds (default: any version)")
 	checkByName := fs.Bool("check-by-name", false, "take check constraints with the same name as equal (for live MySQL and PostgreSQL)")
 	output := fs.String("o", "", "write to this file instead of the standard output")
 	quiet := fs.Bool("q", false, "do not write notes of the reader to the standard error")
@@ -115,7 +116,7 @@ func run(args []string, stdout, stderr io.Writer) int {
 	case "list":
 		out = []byte(res.String())
 	default:
-		sc, err := ddl.Alter(res, ddl.Options{Destructive: *destructive, SafeOnly: *safeOnly})
+		sc, err := ddl.Alter(res, ddl.Options{Destructive: *destructive, SafeOnly: *safeOnly, SQLiteVersion: *sqliteVersion})
 		if err != nil {
 			return fail(fmt.Errorf("%w; name it with -engine", err))
 		}

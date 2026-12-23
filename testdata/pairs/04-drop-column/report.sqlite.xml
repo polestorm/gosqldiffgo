@@ -16,6 +16,9 @@
     </change>
   </changes>
   <script engine="sqlite" executable="3" disabled="2">
+    <notes>
+      <note>the version of SQLite is not given: tables are rebuilt where only a newer version changes them in place (DROP COLUMN from 3.35.0; NOT NULL and CHECK from 3.53.0)</note>
+    </notes>
     <statement kind="begin" class="safe">
       <sql>BEGIN</sql>
     </statement>
@@ -26,12 +29,10 @@
     <statement kind="plain" class="destructive" disabled="true" changes="1">
       <comment>destructive change.column-drop person.fax: text(20) [varchar(20)]
 not executed: destructive changes are not allowed</comment>
-      <sql>ALTER TABLE "person" DROP COLUMN "fax"</sql>
     </statement>
     <statement kind="plain" class="destructive" disabled="true" changes="2">
       <comment>destructive change.column-drop person.shoe_size: integer [integer]
 not executed: destructive changes are not allowed</comment>
-      <sql>ALTER TABLE "person" DROP COLUMN "shoe_size"</sql>
     </statement>
     <statement kind="commit" class="safe">
       <sql>COMMIT</sql>

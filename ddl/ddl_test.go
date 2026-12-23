@@ -177,7 +177,7 @@ func TestServerForms(t *testing.T) {
 }
 
 // TestSQLiteForms: SQLite dostaje ALTER TABLE tam, gdzie wystarcza, a przebudowę tam, gdzie nie.
-// REQ: DDL-004
+// REQ: DDL-004 DDL-007
 func TestSQLiteForms(t *testing.T) {
 	base := `create table t (id integer primary key, a text, b text, c integer);`
 	cases := []struct {
@@ -199,7 +199,37 @@ func TestSQLiteForms(t *testing.T) {
 		{"type", `create table t (id integer primary key, a text, b text, c text);`, []string{"gosqldiff_new_t"}},
 	}
 	for _, c := range cases {
-		expect(t, c.name, alter(t, schema.SQLite, base, c.new, Options{Destructive: true}), c.parts...)
+		expect(t, c.name, alter(t, schema.SQLite, base, c.new, Options{Destructive: true, SQLiteVersion: "3.35.0"}), c.parts...)
+	}
+	// wersja silnika rozstrzyga, co da się zmienić w miejscu (DDL-007)
+	versions := []struct {
+		name, old, new, version string
+		parts                   []string
+	}{
+		{"drop a column, version unknown", base, `create table t (id integer primary key, a text, b text);`, "",
+			[]string{"gosqldiff_new_t", "the version of SQLite is not given"}},
+		{"drop a column, 3.34", base, `create table t (id integer primary key, a text, b text);`, "3.34.1",
+			[]string{"gosqldiff_new_t", "written for SQLite 3.34.1"}},
+		{"drop a column, 3.35", base, `create table t (id integer primary key, a text, b text);`, "3.35.0",
+			[]string{`ALTER TABLE "t" DROP COLUMN "c";`, "!gosqldiff_new", "!-- note"}},
+		{"not null, 3.52", base, `create table t (id integer primary key, a text not null, b text, c integer);`, "3.52.9",
+			[]string{"gosqldiff_new_t"}},
+		{"not null, 3.53", base, `create table t (id integer primary key, a text not null, b text, c integer);`, "3.53.0",
+			[]string{`ALTER TABLE "t" ALTER COLUMN "a" SET NOT NULL;`, "!gosqldiff_new", "!PRAGMA"}},
+		{"nullable, 3.53", `create table t (id integer primary key, a text not null);`, `create table t (id integer primary key, a text);`, "3.53.3",
+			[]string{`ALTER TABLE "t" ALTER COLUMN "a" DROP NOT NULL;`, "!gosqldiff_new"}},
+		{"add a check, 3.53", base, base[:len(base)-2] + `, constraint pos check (c > 0));`, "3.53.0",
+			[]string{`ALTER TABLE "t" ADD CONSTRAINT "pos" CHECK (c > 0);`, "!gosqldiff_new"}},
+		{"add a check without a name, 4.0", base, base[:len(base)-2] + `, check (c > 0));`, "4.0.0",
+			[]string{`ALTER TABLE "t" ADD CHECK (c > 0);`, "!gosqldiff_new"}},
+		{"drop a named check, 3.53", base[:len(base)-2] + `, constraint pos check (c > 0));`, base, "3.53.0",
+			[]string{`ALTER TABLE "t" DROP CONSTRAINT "pos";`, "!gosqldiff_new"}},
+		{"drop a check without a name, 3.53", base[:len(base)-2] + `, check (c > 0));`, base, "3.53.0",
+			[]string{"gosqldiff_new_t"}},
+		{"type, 3.53", base, `create table t (id integer primary key, a text, b text, c text);`, "3.53.0", []string{"gosqldiff_new_t"}},
+	}
+	for _, c := range versions {
+		expect(t, c.name, alter(t, schema.SQLite, c.old, c.new, Options{Destructive: true, SQLiteVersion: c.version}), c.parts...)
 	}
 	// kolumna, do której coś się odwołuje, wymaga przebudowy
 	for _, old := range []string{
