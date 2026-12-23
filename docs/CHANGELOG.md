@@ -26,3 +26,5 @@ Versions follow semantic versioning. In 0.x the API may change; an incompatible 
   documents with goxsdgo.
 - 2026-12-23: command `sqldiff` (module `cmd/sqldiff`): two scripts, or a script and a database, to a script,
   a list of changes or a report. It only reads databases.
+- 2026-12-23: fuzzer `ddl.FuzzAlter` over the whole path (reader, comparison, script); it found that
+  `diff.Result.Patch` kept the old spelling of a type when only the numbering by the database changed. Fixed.

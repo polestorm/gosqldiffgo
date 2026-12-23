@@ -13,6 +13,6 @@ w `docs/testing.md`, kolumna „Stan” tutaj, wpis w `docs/CHANGELOG.md`, commi
 | 5 | Schemat z żywej bazy | odczyt z `sqlite_schema` / `information_schema` / katalogu przez `database/sql`; moduł `tools/` ze sterownikiem SQLite; test „załóż, zmień, odczytaj, porównaj” na SQLite, a na serwerach po zgodzie | zrobione 2026-12-23 (pakiet `livedb`, `tools/enginetest`); testy serwerowe napisane, nieuruchomione |
 | 6 | Raport | XML z XSD w repozytorium, te same dane jako struktury Go; test z `goxsdgo` | zrobione 2026-12-23 (pakiet `report`, `report/report.xsd`, `tools/xsdcheck` z goxsdgo v0.8.0) |
 | 7 | Polecenie | `cmd/sqldiff`: dwa pliki albo plik i baza, wynik jako skrypt, lista albo raport | zrobione 2026-12-23 (moduł `cmd/sqldiff`; bazę tylko czyta) |
-| 8 | Wrogie wejście | limity, fuzzery, pierwsza kampania przez `fuzzboard submit` | do zrobienia |
+| 8 | Wrogie wejście | limity, fuzzery, pierwsza kampania przez `fuzzboard submit` | fuzzery `sqlread.FuzzRead` i `ddl.FuzzAlter` są, krótkie sprawdzenie lokalne 2026-12-23; kampania zlecona, wynik w `docs/test-log.md` |
 | 9 | Próba w goslogicgo | w kopii roboczej goslogicgo (bez commita tam): `sqlimport` i `sqldb.Create` zastąpione tą biblioteką; lista braków wraca tutaj jako wymagania | do zrobienia |
 | 10 | Porównanie z innymi narzędziami, README, v0.1.0 | po odbiorze przez właściciela | czeka na właściciela |

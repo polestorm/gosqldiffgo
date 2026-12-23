@@ -73,6 +73,8 @@ func PatchTable(t *schema.Table, ch *Change) {
 	case ColumnAuto:
 		if c := column(); c != nil {
 			c.Auto, c.AutoNative = ch.NewColumn.Auto, ch.NewColumn.AutoNative
+			// w SQLite o numerowaniu rozstrzyga zapis typu (INTEGER, a nie INT), choć typy są te same
+			c.Type = ch.NewColumn.Type
 		}
 	case PrimaryKeyAdd, PrimaryKeyChange:
 		t.PrimaryKey = ch.NewKey.Clone()
