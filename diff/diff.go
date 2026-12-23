@@ -646,13 +646,14 @@ func backsForeignKey(t *schema.Table, x *schema.Index) bool {
 	return false
 }
 
-// oldTarget: stary klucz bez kolumn, którego cel w starym schemacie jest nieznany, po zmianie wskaże klucz
-// główny tabeli z nowego schematu (tabela dopiero powstaje albo dostaje klucz), więc liczy się ten cel.
+// oldTarget: cel starego klucza obcego. Klucz bez kolumn wskazuje klucz główny tabeli, a po zmianie będzie
+// to klucz główny z nowego schematu (tabela powstaje, dostaje klucz albo zmienia go), więc liczy się tamten.
+// Stary schemat rozstrzyga tylko wtedy, gdy nowy tej tabeli nie ma.
 func (c *comparer) oldTarget(f *schema.ForeignKey) []string {
-	if cols := c.res.Old.RefColumns(f); len(cols) > 0 {
-		return cols
+	if len(f.RefColumns) == 0 && c.res.New.Table(f.RefTable) != nil {
+		return c.res.New.RefColumns(f)
 	}
-	return c.res.New.RefColumns(&schema.ForeignKey{RefTable: f.RefTable})
+	return c.res.Old.RefColumns(f)
 }
 
 // sameTarget: te same kolumny celu klucza obcego. Klucz, który kolumn nie podaje i wskazuje na tabelę spoza

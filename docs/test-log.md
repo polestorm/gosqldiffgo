@@ -61,6 +61,14 @@ fix changes `diff/patch.go` only, so only `ddl.FuzzAlter` is submitted again on 
 
 Local check after the fix: `ddl.FuzzAlter`, owner's Mac, 2 workers, 110 s, 35 073 executions, nothing found.
 
+Campaign of `668181e` (`ddl.FuzzAlter` alone, 6 workers × 240 min planned):
+
+| Date | Commit | Fuzzer | Station | From–to | Wall time | Workers | Core hours | Executions | Found |
+|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-23 | `668181e` | `ddl.FuzzAlter` | M6 (darwin/arm64) | 06:09–06:27 | 1 127 s (of 240 min planned) | 6 | 1.9 | 71 427 203 | an old foreign key that names no target columns, while the new schema changes the primary key of the table it points to and the new key names the old columns: taken as the same key, though after the change the old one points to the new primary key. Stopped at the finding; fixed in the next commit (such a key is read against the table of the new schema), input kept as `ddl/testdata/fuzz/FuzzAlter/7d8e4d3cfcd13d4e`. |
+
+Local check after the fix: `ddl.FuzzAlter`, owner's Mac, 2 workers, 110 s, 255 255 executions, nothing found.
+
 ## Corpus runs
 
 No run yet.

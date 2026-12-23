@@ -42,3 +42,5 @@ Versions follow semantic versioning. In 0.x the API may change; an incompatible 
   compared by the primary key that table gets (found by `ddl.FuzzAlter`).
 - 2026-12-23: `diff.Result.Patch` removes every copy of a unique constraint that is written more than once (found
   by `ddl.FuzzAlter`).
+- 2026-12-23: `diff`: an old foreign key without target columns is compared by the primary key its table has in
+  the new schema, also when that key changes (found by `ddl.FuzzAlter`).

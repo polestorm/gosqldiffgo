@@ -1,0 +1,4 @@
+go test fuzz v1
+[]byte("CREATE TABLE orders(id KEY);CREATE TABLE order_line(order_id REFERENCES orders)")
+[]byte("CREATE TABLE orders(A KEY);CREATE TABLE order_line(order_id REFERENCES orders(id))")
+byte('Y')
