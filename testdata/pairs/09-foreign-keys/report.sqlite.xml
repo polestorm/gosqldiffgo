@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<report xmlns="urn:polestorm:gosqldiffgo:report:1" version="1" engine="sqlite" class="data">
+  <summary changes="5" safe="3" data="2" destructive="0" unattended="false"/>
+  <changes>
+    <change id="1" code="change.foreign-key-change" class="data" table="book" object="(author_id) -&gt; author">
+      <old>(author_id) references author (id)</old>
+      <new>(author_id) references author (id) on delete cascade</new>
+      <reason>the key is dropped and made again, and the database checks every row again</reason>
+    </change>
+    <change id="2" code="change.foreign-key-drop" class="safe" table="book" object="(editor_id) -&gt; author">
+      <old>(editor_id) references author (id) on delete set null</old>
+      <reason>the rows stay; only the rule is removed</reason>
+    </change>
+    <change id="3" code="change.foreign-key-add" class="data" table="book" object="(publisher_id) -&gt; publisher">
+      <new>(publisher_id) references publisher (id)</new>
+      <reason>the change fails when a row points to a record that does not exist</reason>
+    </change>
+    <change id="4" code="change.table-add" class="safe" table="chicken">
+      <new>2 columns</new>
+      <reason>a new table holds no data yet</reason>
+    </change>
+    <change id="5" code="change.table-add" class="safe" table="egg">
+      <new>2 columns</new>
+      <reason>a new table holds no data yet</reason>
+    </change>
+  </changes>
+  <script engine="sqlite" executable="13" disabled="0">
+    <notes>
+      <note>the script switches foreign keys off before its transaction and on after it; leave the last line out when the connection works with foreign keys off</note>
+    </notes>
+    <statement kind="pragma" class="safe">
+      <comment>tables are rebuilt: foreign keys are switched off for the transaction and checked before it ends</comment>
+      <sql>PRAGMA foreign_keys=OFF</sql>
+    </statement>
+    <statement kind="pragma" class="safe">
+      <comment>views and triggers that name a rebuilt table are left as they are while the table is replaced</comment>
+      <sql>PRAGMA legacy_alter_table=ON</sql>
+    </statement>
+    <statement kind="begin" class="safe">
+      <sql>BEGIN</sql>
+    </statement>
+    <statement kind="plain" class="safe" changes="4">
+      <comment>safe change.table-add chicken: 2 columns</comment>
+      <sql>CREATE TABLE "chicken" (
+  "id" INTEGER PRIMARY KEY,
+  "egg_id" INTEGER,
+  FOREIGN KEY ("egg_id") REFERENCES "egg" ("id")
+)</sql>
+    </statement>
+    <statement kind="plain" class="safe" changes="5">
+      <comment>safe change.table-add egg: 2 columns</comment>
+      <sql>CREATE TABLE "egg" (
+  "id" INTEGER PRIMARY KEY,
+  "chicken_id" INTEGER,
+  FOREIGN KEY ("chicken_id") REFERENCES "chicken" ("id")
+)</sql>
+    </statement>
+    <statement kind="plain" class="data" changes="1 2 3">
+      <comment>data change.foreign-key-change book.(author_id) -&gt; author: (author_id) references author (id) -&gt; (author_id) references author (id) on delete cascade
+safe change.foreign-key-drop book.(editor_id) -&gt; author: (editor_id) references author (id) on delete set null
+data change.foreign-key-add book.(publisher_id) -&gt; publisher: (publisher_id) references publisher (id)
+SQLite cannot make this change with ALTER TABLE: the table is built anew and its rows are copied</comment>
+      <sql>CREATE TABLE "gosqldiff_new_book" (
+  "id" INTEGER PRIMARY KEY,
+  "author_id" INTEGER,
+  "publisher_id" INTEGER,
+  "editor_id" INTEGER,
+  "title" VARCHAR(120),
+  FOREIGN KEY ("author_id") REFERENCES "author" ("id") ON DELETE CASCADE,
+  FOREIGN KEY ("publisher_id") REFERENCES "publisher" ("id")
+)</sql>
+    </statement>
+    <statement kind="plain" class="data" changes="1 2 3">
+      <sql>INSERT INTO "gosqldiff_new_book" ("id", "author_id", "publisher_id", "editor_id", "title")
+  SELECT "id", "author_id", "publisher_id", "editor_id", "title" FROM "book"</sql>
+    </statement>
+    <statement kind="plain" class="data" changes="1 2 3">
+      <sql>DROP TABLE "book"</sql>
+    </statement>
+    <statement kind="plain" class="data" changes="1 2 3">
+      <sql>ALTER TABLE "gosqldiff_new_book" RENAME TO "book"</sql>
+    </statement>
+    <statement kind="verify" class="safe">
+      <comment>this query must return no rows; a row is a broken foreign key, and then the transaction must be rolled back</comment>
+      <sql>PRAGMA foreign_key_check</sql>
+    </statement>
+    <statement kind="commit" class="safe">
+      <sql>COMMIT</sql>
+    </statement>
+    <statement kind="pragma" class="safe">
+      <sql>PRAGMA legacy_alter_table=OFF</sql>
+    </statement>
+    <statement kind="pragma" class="safe">
+      <sql>PRAGMA foreign_keys=ON</sql>
+    </statement>
+  </script>
+</report>

@@ -21,3 +21,8 @@ Versions follow semantic versioning. In 0.x the API may change; an incompatible 
 - 2026-12-23: `schema.Normalize` (what an engine does on its own: primary key columns, the SQLite row number);
   `schema.Resolve` drops default expressions, expression indexes and checks with casts written for another
   engine, and renames indexes whose names collide where the engine needs them unique in the schema.
+- 2026-12-23: package `report`: the changes and the script as one Go structure and as an XML document with a
+  schema (`report/report.xsd`, namespace `urn:polestorm:gosqldiffgo:report:1`); `tools/xsdcheck` validates the
+  documents with goxsdgo.
+- 2026-12-23: command `sqldiff` (module `cmd/sqldiff`): two scripts, or a script and a database, to a script,
+  a list of changes or a report. It only reads databases.

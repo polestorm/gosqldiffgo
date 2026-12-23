@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<report xmlns="urn:polestorm:gosqldiffgo:report:1" version="1" engine="postgresql" class="destructive">
+  <summary changes="1" safe="0" data="0" destructive="1" unattended="false"/>
+  <changes>
+    <change id="1" code="change.table-drop" class="destructive" table="note">
+      <old>3 columns</old>
+      <reason>the rows of the table are lost</reason>
+    </change>
+  </changes>
+  <script engine="postgresql" executable="2" disabled="1">
+    <statement kind="begin" class="safe">
+      <sql>BEGIN</sql>
+    </statement>
+    <statement kind="plain" class="destructive" disabled="true" changes="1">
+      <comment>destructive change.table-drop note: 3 columns
+not executed: destructive changes are not allowed</comment>
+      <sql>DROP TABLE "note"</sql>
+    </statement>
+    <statement kind="commit" class="safe">
+      <sql>COMMIT</sql>
+    </statement>
+  </script>
+</report>

@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<report xmlns="urn:polestorm:gosqldiffgo:report:1" version="1" engine="postgresql" class="data">
+  <summary changes="4" safe="2" data="2" destructive="0" unattended="false"/>
+  <notes>
+    <note>old schema: table member: check expressions are carried over as written for sqlite</note>
+    <note>new schema: table member: check expressions are carried over as written for sqlite</note>
+  </notes>
+  <changes>
+    <change id="1" code="change.unique-drop" class="safe" table="member" object="(login)">
+      <old>(login)</old>
+      <reason>the rows stay; only the rule is removed</reason>
+    </change>
+    <change id="2" code="change.unique-add" class="data" table="member" object="(email)">
+      <new>member_email (email)</new>
+      <reason>the change fails when two rows have the same values</reason>
+    </change>
+    <change id="3" code="change.check-drop" class="safe" table="member" object="member_age">
+      <old>member_age (age &gt;= 0)</old>
+      <reason>the rows stay; only the rule is removed</reason>
+    </change>
+    <change id="4" code="change.check-add" class="data" table="member" object="member_points">
+      <new>member_points (points &gt;= 0 AND points &lt;= 1000)</new>
+      <reason>the change fails when a row does not meet the condition</reason>
+    </change>
+  </changes>
+  <script engine="postgresql" executable="6" disabled="0">
+    <notes>
+      <note>old schema: table member: check expressions are carried over as written for sqlite</note>
+      <note>new schema: table member: check expressions are carried over as written for sqlite</note>
+      <note>the old schema does not name a unique constraint of member; the script assumes the name member_login_key, which the engine gives by default: check it</note>
+    </notes>
+    <statement kind="begin" class="safe">
+      <sql>BEGIN</sql>
+    </statement>
+    <statement kind="plain" class="safe" changes="1">
+      <comment>safe change.unique-drop member.(login): (login)</comment>
+      <sql>ALTER TABLE "member" DROP CONSTRAINT "member_login_key"</sql>
+    </statement>
+    <statement kind="plain" class="safe" changes="3">
+      <comment>safe change.check-drop member.member_age: member_age (age &gt;= 0)</comment>
+      <sql>ALTER TABLE "member" DROP CONSTRAINT "member_age"</sql>
+    </statement>
+    <statement kind="plain" class="data" changes="2">
+      <comment>data change.unique-add member.(email): member_email (email)</comment>
+      <sql>ALTER TABLE "member" ADD CONSTRAINT "member_email" UNIQUE ("email")</sql>
+    </statement>
+    <statement kind="plain" class="data" changes="4">
+      <comment>data change.check-add member.member_points: member_points (points &gt;= 0 AND points &lt;= 1000)</comment>
+      <sql>ALTER TABLE "member" ADD CONSTRAINT "member_points" CHECK (points &gt;= 0 AND points &lt;= 1000)</sql>
+    </statement>
+    <statement kind="commit" class="safe">
+      <sql>COMMIT</sql>
+    </statement>
+  </script>
+</report>

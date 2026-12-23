@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<report xmlns="urn:polestorm:gosqldiffgo:report:1" version="1" engine="postgresql" class="data">
+  <summary changes="4" safe="3" data="1" destructive="0" unattended="false"/>
+  <changes>
+    <change id="1" code="change.unique-add" class="data" table="event" object="(ref)">
+      <new>index event_ref (ref) unique</new>
+      <reason>the change fails when two rows have the same values</reason>
+    </change>
+    <change id="2" code="change.index-drop" class="safe" table="event" object="event_day">
+      <old>event_day (day)</old>
+      <reason>an index holds no data of its own</reason>
+    </change>
+    <change id="3" code="change.index-change" class="safe" table="event" object="event_kind">
+      <old>event_kind (kind)</old>
+      <new>event_kind (kind, day)</new>
+      <reason>an index holds no data of its own</reason>
+    </change>
+    <change id="4" code="change.index-add" class="safe" table="event" object="event_day_place">
+      <new>event_day_place (day, place)</new>
+      <reason>an index holds no data of its own</reason>
+    </change>
+  </changes>
+  <script engine="postgresql" executable="7" disabled="0">
+    <statement kind="begin" class="safe">
+      <sql>BEGIN</sql>
+    </statement>
+    <statement kind="plain" class="safe" changes="2">
+      <comment>safe change.index-drop event.event_day: event_day (day)</comment>
+      <sql>DROP INDEX "event_day"</sql>
+    </statement>
+    <statement kind="plain" class="safe" changes="3">
+      <comment>safe change.index-change event.event_kind: event_kind (kind) -&gt; event_kind (kind, day)</comment>
+      <sql>DROP INDEX "event_kind"</sql>
+    </statement>
+    <statement kind="plain" class="data" changes="1">
+      <comment>data change.unique-add event.(ref): index event_ref (ref) unique</comment>
+      <sql>CREATE UNIQUE INDEX "event_ref" ON "event" ("ref")</sql>
+    </statement>
+    <statement kind="plain" class="safe" changes="3">
+      <sql>CREATE INDEX "event_kind" ON "event" ("kind", "day")</sql>
+    </statement>
+    <statement kind="plain" class="safe" changes="4">
+      <comment>safe change.index-add event.event_day_place: event_day_place (day, place)</comment>
+      <sql>CREATE INDEX "event_day_place" ON "event" ("day", "place")</sql>
+    </statement>
+    <statement kind="commit" class="safe">
+      <sql>COMMIT</sql>
+    </statement>
+  </script>
+</report>

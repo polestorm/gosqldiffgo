@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<report xmlns="urn:polestorm:gosqldiffgo:report:1" version="1" engine="mysql" class="destructive">
+  <summary changes="1" safe="0" data="0" destructive="1" unattended="false"/>
+  <changes>
+    <change id="1" code="change.table-drop" class="destructive" table="note">
+      <old>3 columns</old>
+      <reason>the rows of the table are lost</reason>
+    </change>
+  </changes>
+  <script engine="mysql" executable="0" disabled="1">
+    <notes>
+      <note>MySQL ends the transaction at every statement that changes the schema: when a statement fails, the ones before it stay applied</note>
+    </notes>
+    <statement kind="plain" class="destructive" disabled="true" changes="1">
+      <comment>destructive change.table-drop note: 3 columns
+not executed: destructive changes are not allowed</comment>
+      <sql>DROP TABLE `note`</sql>
+    </statement>
+  </script>
+</report>

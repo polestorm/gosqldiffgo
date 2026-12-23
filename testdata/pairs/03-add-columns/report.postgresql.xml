@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<report xmlns="urn:polestorm:gosqldiffgo:report:1" version="1" engine="postgresql" class="data">
+  <summary changes="5" safe="4" data="1" destructive="0" unattended="false"/>
+  <changes>
+    <change id="1" code="change.column-add" class="safe" table="product" object="description">
+      <new>text [text]</new>
+      <reason>existing rows get the default value or stay empty</reason>
+    </change>
+    <change id="2" code="change.column-add" class="safe" table="product" object="price">
+      <new>decimal(10,2) [numeric(10,2)] not null default 0</new>
+      <reason>existing rows get the default value or stay empty</reason>
+    </change>
+    <change id="3" code="change.column-add" class="safe" table="product" object="active">
+      <new>boolean [boolean] not null default true</new>
+      <reason>existing rows get the default value or stay empty</reason>
+    </change>
+    <change id="4" code="change.column-add" class="data" table="product" object="code">
+      <new>text(12) [character varying(12)] not null</new>
+      <reason>the column may not be empty and has no default, so the change fails when the table has rows</reason>
+    </change>
+    <change id="5" code="change.column-add" class="safe" table="product" object="added">
+      <new>datetime [timestamp without time zone] default current_timestamp</new>
+      <reason>existing rows get the default value or stay empty</reason>
+    </change>
+  </changes>
+  <script engine="postgresql" executable="7" disabled="0">
+    <statement kind="begin" class="safe">
+      <sql>BEGIN</sql>
+    </statement>
+    <statement kind="plain" class="safe" changes="1">
+      <comment>safe change.column-add product.description: text [text]</comment>
+      <sql>ALTER TABLE "product" ADD COLUMN "description" TEXT</sql>
+    </statement>
+    <statement kind="plain" class="safe" changes="2">
+      <comment>safe change.column-add product.price: decimal(10,2) [numeric(10,2)] not null default 0</comment>
+      <sql>ALTER TABLE "product" ADD COLUMN "price" NUMERIC(10,2) NOT NULL DEFAULT 0</sql>
+    </statement>
+    <statement kind="plain" class="safe" changes="3">
+      <comment>safe change.column-add product.active: boolean [boolean] not null default true</comment>
+      <sql>ALTER TABLE "product" ADD COLUMN "active" BOOLEAN NOT NULL DEFAULT TRUE</sql>
+    </statement>
+    <statement kind="plain" class="data" changes="4">
+      <comment>data change.column-add product.code: text(12) [character varying(12)] not null</comment>
+      <sql>ALTER TABLE "product" ADD COLUMN "code" CHARACTER VARYING(12) NOT NULL</sql>
+    </statement>
+    <statement kind="plain" class="safe" changes="5">
+      <comment>safe change.column-add product.added: datetime [timestamp without time zone] default current_timestamp</comment>
+      <sql>ALTER TABLE "product" ADD COLUMN "added" TIMESTAMP WITHOUT TIME ZONE DEFAULT CURRENT_TIMESTAMP</sql>
+    </statement>
+    <statement kind="commit" class="safe">
+      <sql>COMMIT</sql>
+    </statement>
+  </script>
+</report>

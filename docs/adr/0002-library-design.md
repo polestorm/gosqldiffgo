@@ -97,3 +97,13 @@ Data: 2026-12-23. Każdy punkt jest trzymany w jednym miejscu kodu (podanym w na
 22. **`schema.Resolve` przy przenoszeniu na inny silnik odrzuca to, czego tamten nie wykona**: wyrażenie jako
     wartość domyślną, indeks na wyrażeniu albo z warunkiem, `check` z rzutowaniem `::`; a nazwę indeksu, która
     w SQLite i PostgreSQL musi być jedna na schemat, uzupełnia nazwą tabeli. Każdy taki przypadek to uwaga.
+23. **Raport** (`report`): jedna struktura Go (zmiany z numerami, uwagi, skrypt z odwołaniami poleceń do
+    zmian) i jej zapis XML w przestrzeni nazw `urn:polestorm:gosqldiffgo:report:1`, ze schematem
+    `report/report.xsd` (wbudowany jako `report.XSD`). XML pisze własny, mały zapis w pakiecie, więc moduł
+    główny dalej nie ma zależności (pkt 1); zgodność ze schematem sprawdza `tools/xsdcheck` biblioteką
+    `goxsdgo` v0.8.0. Kody zmian są w schemacie wzorcem, nie listą: czytnik ma przyjąć kod, którego nie zna.
+    Raport nie zawiera czasu ani nazwy maszyny (litera D). Odczytu raportu z XML biblioteka nie ma: odbiorca
+    w Go dostaje strukturę wprost, a inne narzędzia czytają XML według schematu (pytanie otwarte 15).
+24. **Polecenie `sqldiff` tylko czyta.** Skryptu nie wykonuje, pliku SQLite otwiera w trybie tylko do odczytu.
+    Wykonanie to decyzja programu albo człowieka (`livedb.Apply` w bibliotece); przełącznik `-apply` to pytanie
+    otwarte 16. Moduł `cmd/sqldiff` jest osobny, bo zawiera sterowniki.

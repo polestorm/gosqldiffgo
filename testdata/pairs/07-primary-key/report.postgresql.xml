@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<report xmlns="urn:polestorm:gosqldiffgo:report:1" version="1" engine="postgresql" class="data">
+  <summary changes="3" safe="1" data="2" destructive="0" unattended="false"/>
+  <changes>
+    <change id="1" code="change.primary-key-add" class="data" table="tag">
+      <new>(name)</new>
+      <reason>the change fails when two rows have the same key or a key column is empty</reason>
+    </change>
+    <change id="2" code="change.primary-key-change" class="data" table="line">
+      <old>(doc, pos)</old>
+      <new>(doc, part, pos)</new>
+      <reason>the change fails when two rows have the same new key or a key column is empty</reason>
+    </change>
+    <change id="3" code="change.primary-key-drop" class="safe" table="loose">
+      <old>(code)</old>
+      <reason>the rows stay; only the rule is removed</reason>
+    </change>
+  </changes>
+  <script engine="postgresql" executable="6" disabled="0">
+    <notes>
+      <note>the old schema does not name the primary key of line; the script assumes the name line_pkey, which the engine gives by default: check it</note>
+      <note>the old schema does not name the primary key of loose; the script assumes the name loose_pkey, which the engine gives by default: check it</note>
+    </notes>
+    <statement kind="begin" class="safe">
+      <sql>BEGIN</sql>
+    </statement>
+    <statement kind="plain" class="data" changes="2">
+      <comment>data change.primary-key-change line: (doc, pos) -&gt; (doc, part, pos)</comment>
+      <sql>ALTER TABLE "line" DROP CONSTRAINT "line_pkey"</sql>
+    </statement>
+    <statement kind="plain" class="safe" changes="3">
+      <comment>safe change.primary-key-drop loose: (code)</comment>
+      <sql>ALTER TABLE "loose" DROP CONSTRAINT "loose_pkey"</sql>
+    </statement>
+    <statement kind="plain" class="data" changes="1">
+      <comment>data change.primary-key-add tag: (name)</comment>
+      <sql>ALTER TABLE "tag" ADD PRIMARY KEY ("name")</sql>
+    </statement>
+    <statement kind="plain" class="data" changes="2">
+      <sql>ALTER TABLE "line" ADD PRIMARY KEY ("doc", "part", "pos")</sql>
+    </statement>
+    <statement kind="commit" class="safe">
+      <sql>COMMIT</sql>
+    </statement>
+  </script>
+</report>

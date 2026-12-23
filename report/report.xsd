@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The report of gosqldiffgo: the changes between two database schemas and the script that carries them out.
+     Version 1. Licensed under the Apache License, Version 2.0. -->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+           xmlns="urn:polestorm:gosqldiffgo:report:1"
+           targetNamespace="urn:polestorm:gosqldiffgo:report:1"
+           elementFormDefault="qualified">
+
+  <xs:simpleType name="Class">
+    <xs:annotation><xs:documentation>What a change can do to the data already in the database.</xs:documentation></xs:annotation>
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="safe"/>
+      <xs:enumeration value="data"/>
+      <xs:enumeration value="destructive"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="Engine">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="sqlite"/>
+      <xs:enumeration value="mysql"/>
+      <xs:enumeration value="postgresql"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="Code">
+    <xs:annotation><xs:documentation>A stable code of a change, such as change.column-add. A reader must accept codes it does not know.</xs:documentation></xs:annotation>
+    <xs:restriction base="xs:string">
+      <xs:pattern value="change\.[a-z]+(-[a-z]+)*"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="Kind">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="plain"/>
+      <xs:enumeration value="begin"/>
+      <xs:enumeration value="commit"/>
+      <xs:enumeration value="pragma"/>
+      <xs:enumeration value="verify"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="ChangeRefs">
+    <xs:list itemType="xs:positiveInteger"/>
+  </xs:simpleType>
+
+  <xs:complexType name="Notes">
+    <xs:sequence>
+      <xs:element name="note" type="xs:string" maxOccurs="unbounded"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:element name="report">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="summary">
+          <xs:complexType>
+            <xs:attribute name="changes" type="xs:nonNegativeInteger" use="required"/>
+            <xs:attribute name="safe" type="xs:nonNegativeInteger" use="required"/>
+            <xs:attribute name="data" type="xs:nonNegativeInteger" use="required"/>
+            <xs:attribute name="destructive" type="xs:nonNegativeInteger" use="required"/>
+            <xs:attribute name="unattended" type="xs:boolean" use="required">
+              <xs:annotation><xs:documentation>true when every change is safe, so a program may apply them without a person.</xs:documentation></xs:annotation>
+            </xs:attribute>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="notes" type="Notes" minOccurs="0"/>
+        <xs:element name="changes">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="change" minOccurs="0" maxOccurs="unbounded">
+                <xs:complexType>
+                  <xs:sequence>
+                    <xs:element name="old" type="xs:string" minOccurs="0"/>
+                    <xs:element name="new" type="xs:string" minOccurs="0"/>
+                    <xs:element name="reason" type="xs:string" minOccurs="0"/>
+                  </xs:sequence>
+                  <xs:attribute name="id" type="xs:positiveInteger" use="required"/>
+                  <xs:attribute name="code" type="Code" use="required"/>
+                  <xs:attribute name="class" type="Class" use="required"/>
+                  <xs:attribute name="table" type="xs:string" use="required"/>
+                  <xs:attribute name="object" type="xs:string"/>
+                  <xs:attribute name="rename" type="xs:string"/>
+                </xs:complexType>
+              </xs:element>
+            </xs:sequence>
+          </xs:complexType>
+          <xs:unique name="changeId">
+            <xs:selector xpath="*"/>
+            <xs:field xpath="@id"/>
+          </xs:unique>
+        </xs:element>
+        <xs:element name="script" minOccurs="0">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="notes" type="Notes" minOccurs="0"/>
+              <xs:element name="statement" minOccurs="0" maxOccurs="unbounded">
+                <xs:complexType>
+                  <xs:sequence>
+                    <xs:element name="comment" type="xs:string" minOccurs="0"/>
+                    <xs:element name="sql" type="xs:string" minOccurs="0"/>
+                  </xs:sequence>
+                  <xs:attribute name="kind" type="Kind" use="required"/>
+                  <xs:attribute name="class" type="Class" use="required"/>
+                  <xs:attribute name="disabled" type="xs:boolean" default="false"/>
+                  <xs:attribute name="changes" type="ChangeRefs"/>
+                </xs:complexType>
+              </xs:element>
+            </xs:sequence>
+            <xs:attribute name="engine" type="Engine" use="required"/>
+            <xs:attribute name="executable" type="xs:nonNegativeInteger" use="required"/>
+            <xs:attribute name="disabled" type="xs:nonNegativeInteger" use="required"/>
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
+      <xs:attribute name="version" type="xs:string" use="required" fixed="1"/>
+      <xs:attribute name="engine" type="Engine"/>
+      <xs:attribute name="class" type="Class" use="required"/>
+    </xs:complexType>
+  </xs:element>
+</xs:schema>

@@ -1,0 +1,208 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<report xmlns="urn:polestorm:gosqldiffgo:report:1" version="1" engine="sqlite" class="destructive">
+  <summary changes="16" safe="11" data="3" destructive="2" unattended="false"/>
+  <changes>
+    <change id="1" code="change.column-add" class="safe" table="customer" object="email">
+      <new>text(120) [varchar(120)]</new>
+      <reason>existing rows get the default value or stay empty</reason>
+    </change>
+    <change id="2" code="change.column-add" class="safe" table="customer" object="vip">
+      <new>boolean [boolean] not null default false</new>
+      <reason>existing rows get the default value or stay empty</reason>
+    </change>
+    <change id="3" code="change.column-drop" class="destructive" table="customer" object="phone">
+      <old>text(20) [varchar(20)]</old>
+      <reason>the values of the column are lost</reason>
+    </change>
+    <change id="4" code="change.column-type" class="safe" table="customer" object="code">
+      <old>text(10) [varchar(10)]</old>
+      <new>text(16) [varchar(16)]</new>
+      <reason>every value of the old type fits the new one</reason>
+    </change>
+    <change id="5" code="change.column-type" class="safe" table="customer" object="name">
+      <old>text(80) [varchar(80)]</old>
+      <new>text(120) [varchar(120)]</new>
+      <reason>every value of the old type fits the new one</reason>
+    </change>
+    <change id="6" code="change.table-add" class="safe" table="product">
+      <new>3 columns</new>
+      <reason>a new table holds no data yet</reason>
+    </change>
+    <change id="7" code="change.column-type" class="safe" table="orders" object="customer_code">
+      <old>text(10) [varchar(10)]</old>
+      <new>text(16) [varchar(16)]</new>
+      <reason>every value of the old type fits the new one</reason>
+    </change>
+    <change id="8" code="change.column-type" class="safe" table="orders" object="made">
+      <old>date [date]</old>
+      <new>datetime [datetime]</new>
+      <reason>every value of the old type has an exact form in the new one</reason>
+    </change>
+    <change id="9" code="change.column-type" class="safe" table="orders" object="total">
+      <old>decimal(10,2) [decimal(10,2)]</old>
+      <new>decimal(12,2) [decimal(12,2)]</new>
+      <reason>every value of the old type fits the new one</reason>
+    </change>
+    <change id="10" code="change.column-type" class="safe" table="orders" object="note">
+      <old>text(200) [varchar(200)]</old>
+      <new>text [text]</new>
+      <reason>every value of the old type fits the new one</reason>
+    </change>
+    <change id="11" code="change.check-add" class="data" table="orders" object="(total &gt;= 0)">
+      <new>(total &gt;= 0)</new>
+      <reason>the change fails when a row does not meet the condition</reason>
+    </change>
+    <change id="12" code="change.index-add" class="safe" table="orders" object="orders_customer">
+      <new>orders_customer (customer_code)</new>
+      <reason>an index holds no data of its own</reason>
+    </change>
+    <change id="13" code="change.column-add" class="safe" table="order_line" object="product_id">
+      <new>integer [integer]</new>
+      <reason>existing rows get the default value or stay empty</reason>
+    </change>
+    <change id="14" code="change.column-drop" class="destructive" table="order_line" object="product">
+      <old>text(80) [varchar(80)] not null</old>
+      <reason>the values of the column are lost</reason>
+    </change>
+    <change id="15" code="change.column-type" class="data" table="order_line" object="qty">
+      <old>integer [integer]</old>
+      <new>decimal(10,3) [decimal(10,3)]</new>
+      <reason>the change fails when a number has too many digits</reason>
+    </change>
+    <change id="16" code="change.foreign-key-add" class="data" table="order_line" object="(product_id) -&gt; product">
+      <new>(product_id) references product (id)</new>
+      <reason>the change fails when a row points to a record that does not exist</reason>
+    </change>
+  </changes>
+  <script engine="sqlite" executable="22" disabled="2">
+    <notes>
+      <note>the script switches foreign keys off before its transaction and on after it; leave the last line out when the connection works with foreign keys off</note>
+    </notes>
+    <statement kind="pragma" class="safe">
+      <comment>tables are rebuilt: foreign keys are switched off for the transaction and checked before it ends</comment>
+      <sql>PRAGMA foreign_keys=OFF</sql>
+    </statement>
+    <statement kind="pragma" class="safe">
+      <comment>views and triggers that name a rebuilt table are left as they are while the table is replaced</comment>
+      <sql>PRAGMA legacy_alter_table=ON</sql>
+    </statement>
+    <statement kind="begin" class="safe">
+      <sql>BEGIN</sql>
+    </statement>
+    <statement kind="plain" class="safe" changes="6">
+      <comment>safe change.table-add product: 3 columns</comment>
+      <sql>CREATE TABLE "product" (
+  "id" INTEGER PRIMARY KEY,
+  "name" VARCHAR(80) NOT NULL,
+  "price" DECIMAL(10,2) NOT NULL DEFAULT 0
+)</sql>
+    </statement>
+    <statement kind="plain" class="safe" changes="1 2 4 5">
+      <comment>safe change.column-add customer.email: text(120) [varchar(120)]
+safe change.column-add customer.vip: boolean [boolean] not null default false
+safe change.column-type customer.code: text(10) [varchar(10)] -&gt; text(16) [varchar(16)]
+safe change.column-type customer.name: text(80) [varchar(80)] -&gt; text(120) [varchar(120)]
+SQLite cannot make this change with ALTER TABLE: the table is built anew and its rows are copied</comment>
+      <sql>CREATE TABLE "gosqldiff_new_customer" (
+  "id" INTEGER PRIMARY KEY,
+  "code" VARCHAR(16) NOT NULL,
+  "name" VARCHAR(120) NOT NULL,
+  "phone" VARCHAR(20),
+  "email" VARCHAR(120),
+  "vip" BOOLEAN NOT NULL DEFAULT 0,
+  UNIQUE ("code")
+)</sql>
+    </statement>
+    <statement kind="plain" class="safe" changes="1 2 4 5">
+      <sql>INSERT INTO "gosqldiff_new_customer" ("id", "code", "name", "phone")
+  SELECT "id", "code", "name", "phone" FROM "customer"</sql>
+    </statement>
+    <statement kind="plain" class="safe" changes="1 2 4 5">
+      <sql>DROP TABLE "customer"</sql>
+    </statement>
+    <statement kind="plain" class="safe" changes="1 2 4 5">
+      <sql>ALTER TABLE "gosqldiff_new_customer" RENAME TO "customer"</sql>
+    </statement>
+    <statement kind="plain" class="destructive" disabled="true" changes="3">
+      <comment>destructive change.column-drop customer.phone: text(20) [varchar(20)]
+not executed: destructive changes are not allowed</comment>
+    </statement>
+    <statement kind="plain" class="data" changes="7 8 9 10 11 12">
+      <comment>safe change.column-type orders.customer_code: text(10) [varchar(10)] -&gt; text(16) [varchar(16)]
+safe change.column-type orders.made: date [date] -&gt; datetime [datetime]
+safe change.column-type orders.total: decimal(10,2) [decimal(10,2)] -&gt; decimal(12,2) [decimal(12,2)]
+safe change.column-type orders.note: text(200) [varchar(200)] -&gt; text [text]
+data change.check-add orders.(total &gt;= 0): (total &gt;= 0)
+safe change.index-add orders.orders_customer: orders_customer (customer_code)
+SQLite cannot make this change with ALTER TABLE: the table is built anew and its rows are copied</comment>
+      <sql>CREATE TABLE "gosqldiff_new_orders" (
+  "id" INTEGER PRIMARY KEY,
+  "customer_code" VARCHAR(16) NOT NULL,
+  "made" DATETIME NOT NULL,
+  "total" DECIMAL(12,2) NOT NULL DEFAULT 0,
+  "note" TEXT,
+  CHECK (total &gt;= 0),
+  FOREIGN KEY ("customer_code") REFERENCES "customer" ("code")
+)</sql>
+    </statement>
+    <statement kind="plain" class="data" changes="7 8 9 10 11 12">
+      <sql>INSERT INTO "gosqldiff_new_orders" ("id", "customer_code", "made", "total", "note")
+  SELECT "id", "customer_code", "made", "total", "note" FROM "orders"</sql>
+    </statement>
+    <statement kind="plain" class="data" changes="7 8 9 10 11 12">
+      <sql>DROP TABLE "orders"</sql>
+    </statement>
+    <statement kind="plain" class="data" changes="7 8 9 10 11 12">
+      <sql>ALTER TABLE "gosqldiff_new_orders" RENAME TO "orders"</sql>
+    </statement>
+    <statement kind="plain" class="data" changes="7 8 9 10 11 12">
+      <sql>CREATE INDEX "orders_made" ON "orders" ("made")</sql>
+    </statement>
+    <statement kind="plain" class="data" changes="7 8 9 10 11 12">
+      <sql>CREATE INDEX "orders_customer" ON "orders" ("customer_code")</sql>
+    </statement>
+    <statement kind="plain" class="data" changes="13 15 16">
+      <comment>safe change.column-add order_line.product_id: integer [integer]
+data change.column-type order_line.qty: integer [integer] -&gt; decimal(10,3) [decimal(10,3)]
+data change.foreign-key-add order_line.(product_id) -&gt; product: (product_id) references product (id)
+SQLite cannot make this change with ALTER TABLE: the table is built anew and its rows are copied</comment>
+      <sql>CREATE TABLE "gosqldiff_new_order_line" (
+  "order_id" INTEGER NOT NULL,
+  "pos" INTEGER NOT NULL,
+  "product" VARCHAR(80) NOT NULL,
+  "qty" DECIMAL(10,3) NOT NULL DEFAULT 1,
+  "product_id" INTEGER,
+  PRIMARY KEY ("order_id", "pos"),
+  FOREIGN KEY ("order_id") REFERENCES "orders" ("id") ON DELETE CASCADE,
+  FOREIGN KEY ("product_id") REFERENCES "product" ("id")
+)</sql>
+    </statement>
+    <statement kind="plain" class="data" changes="13 15 16">
+      <sql>INSERT INTO "gosqldiff_new_order_line" ("order_id", "pos", "product", "qty")
+  SELECT "order_id", "pos", "product", "qty" FROM "order_line"</sql>
+    </statement>
+    <statement kind="plain" class="data" changes="13 15 16">
+      <sql>DROP TABLE "order_line"</sql>
+    </statement>
+    <statement kind="plain" class="data" changes="13 15 16">
+      <sql>ALTER TABLE "gosqldiff_new_order_line" RENAME TO "order_line"</sql>
+    </statement>
+    <statement kind="plain" class="destructive" disabled="true" changes="14">
+      <comment>destructive change.column-drop order_line.product: text(80) [varchar(80)] not null
+not executed: destructive changes are not allowed</comment>
+    </statement>
+    <statement kind="verify" class="safe">
+      <comment>this query must return no rows; a row is a broken foreign key, and then the transaction must be rolled back</comment>
+      <sql>PRAGMA foreign_key_check</sql>
+    </statement>
+    <statement kind="commit" class="safe">
+      <sql>COMMIT</sql>
+    </statement>
+    <statement kind="pragma" class="safe">
+      <sql>PRAGMA legacy_alter_table=OFF</sql>
+    </statement>
+    <statement kind="pragma" class="safe">
+      <sql>PRAGMA foreign_keys=ON</sql>
+    </statement>
+  </script>
+</report>

@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<report xmlns="urn:polestorm:gosqldiffgo:report:1" version="1" engine="postgresql" class="destructive">
+  <summary changes="3" safe="1" data="0" destructive="2" unattended="false"/>
+  <changes>
+    <change id="1" code="change.column-drop" class="destructive" table="person" object="fax">
+      <old>text(20) [character varying(20)]</old>
+      <reason>the values of the column are lost</reason>
+    </change>
+    <change id="2" code="change.column-drop" class="destructive" table="person" object="shoe_size">
+      <old>integer64 [bigint]</old>
+      <reason>the values of the column are lost</reason>
+    </change>
+    <change id="3" code="change.index-drop" class="safe" table="person" object="person_fax">
+      <old>person_fax (fax)</old>
+      <reason>an index holds no data of its own</reason>
+    </change>
+  </changes>
+  <script engine="postgresql" executable="3" disabled="2">
+    <statement kind="begin" class="safe">
+      <sql>BEGIN</sql>
+    </statement>
+    <statement kind="plain" class="safe" changes="3">
+      <comment>safe change.index-drop person.person_fax: person_fax (fax)</comment>
+      <sql>DROP INDEX "person_fax"</sql>
+    </statement>
+    <statement kind="plain" class="destructive" disabled="true" changes="1">
+      <comment>destructive change.column-drop person.fax: text(20) [character varying(20)]
+not executed: destructive changes are not allowed</comment>
+      <sql>ALTER TABLE "person" DROP COLUMN "fax"</sql>
+    </statement>
+    <statement kind="plain" class="destructive" disabled="true" changes="2">
+      <comment>destructive change.column-drop person.shoe_size: integer64 [bigint]
+not executed: destructive changes are not allowed</comment>
+      <sql>ALTER TABLE "person" DROP COLUMN "shoe_size"</sql>
+    </statement>
+    <statement kind="commit" class="safe">
+      <sql>COMMIT</sql>
+    </statement>
+  </script>
+</report>

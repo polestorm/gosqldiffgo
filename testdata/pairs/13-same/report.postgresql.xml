@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<report xmlns="urn:polestorm:gosqldiffgo:report:1" version="1" engine="postgresql" class="safe">
+  <summary changes="0" safe="0" data="0" destructive="0" unattended="true"/>
+  <notes>
+    <note>old schema: table thing: check expressions are carried over as written for sqlite</note>
+    <note>new schema: table THING: check expressions are carried over as written for sqlite</note>
+  </notes>
+  <changes>
+  </changes>
+  <script engine="postgresql" executable="0" disabled="0">
+    <notes>
+      <note>old schema: table thing: check expressions are carried over as written for sqlite</note>
+      <note>new schema: table THING: check expressions are carried over as written for sqlite</note>
+    </notes>
+  </script>
+</report>

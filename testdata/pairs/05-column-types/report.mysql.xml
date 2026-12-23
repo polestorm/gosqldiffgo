@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<report xmlns="urn:polestorm:gosqldiffgo:report:1" version="1" engine="mysql" class="destructive">
+  <summary changes="10" safe="5" data="1" destructive="4" unattended="false"/>
+  <changes>
+    <change id="1" code="change.column-type" class="safe" table="item" object="title">
+      <old>text(40) [varchar(40)]</old>
+      <new>text(120) [varchar(120)]</new>
+      <reason>every value of the old type fits the new one</reason>
+    </change>
+    <change id="2" code="change.column-type" class="destructive" table="item" object="code">
+      <old>text(40) [varchar(40)]</old>
+      <new>text(10) [varchar(10)]</new>
+      <reason>longer values would be cut or refused</reason>
+    </change>
+    <change id="3" code="change.column-type" class="safe" table="item" object="qty">
+      <old>integer16 [smallint]</old>
+      <new>integer64 [bigint]</new>
+      <reason>every value of the old type fits the new one</reason>
+    </change>
+    <change id="4" code="change.column-type" class="data" table="item" object="big">
+      <old>integer64 [bigint]</old>
+      <new>integer16 [smallint]</new>
+      <reason>the change fails when a number does not fit the narrower type</reason>
+    </change>
+    <change id="5" code="change.column-type" class="safe" table="item" object="price">
+      <old>decimal(10,2) [decimal(10,2)]</old>
+      <new>decimal(14,2) [decimal(14,2)]</new>
+      <reason>every value of the old type fits the new one</reason>
+    </change>
+    <change id="6" code="change.column-type" class="destructive" table="item" object="rate">
+      <old>decimal(10,4) [decimal(10,4)]</old>
+      <new>decimal(10,2) [decimal(10,2)]</new>
+      <reason>digits after the point would be cut</reason>
+    </change>
+    <change id="7" code="change.column-type" class="destructive" table="item" object="made">
+      <old>datetime [datetime]</old>
+      <new>date [date]</new>
+      <reason>the time of day is lost</reason>
+    </change>
+    <change id="8" code="change.column-type" class="safe" table="item" object="day">
+      <old>date [date]</old>
+      <new>datetime [datetime]</new>
+      <reason>every value of the old type has an exact form in the new one</reason>
+    </change>
+    <change id="9" code="change.column-type" class="safe" table="item" object="flag">
+      <old>boolean [tinyint(1)]</old>
+      <new>text [text]</new>
+      <reason>every value can be written as text</reason>
+    </change>
+    <change id="10" code="change.column-type" class="destructive" table="item" object="label">
+      <old>text [text]</old>
+      <new>integer64 [bigint]</new>
+      <reason>there is no sure conversion from text to integer</reason>
+    </change>
+  </changes>
+  <script engine="mysql" executable="1" disabled="4">
+    <notes>
+      <note>MySQL ends the transaction at every statement that changes the schema: when a statement fails, the ones before it stay applied</note>
+    </notes>
+    <statement kind="plain" class="destructive" disabled="true" changes="2">
+      <comment>destructive change.column-type item.code: text(40) [varchar(40)] -&gt; text(10) [varchar(10)]
+not executed: destructive changes are not allowed</comment>
+      <sql>ALTER TABLE `item` MODIFY COLUMN `code` VARCHAR(10)</sql>
+    </statement>
+    <statement kind="plain" class="destructive" disabled="true" changes="6">
+      <comment>destructive change.column-type item.rate: decimal(10,4) [decimal(10,4)] -&gt; decimal(10,2) [decimal(10,2)]
+not executed: destructive changes are not allowed</comment>
+      <sql>ALTER TABLE `item` MODIFY COLUMN `rate` DECIMAL(10,2)</sql>
+    </statement>
+    <statement kind="plain" class="destructive" disabled="true" changes="7">
+      <comment>destructive change.column-type item.made: datetime [datetime] -&gt; date [date]
+not executed: destructive changes are not allowed</comment>
+      <sql>ALTER TABLE `item` MODIFY COLUMN `made` DATE</sql>
+    </statement>
+    <statement kind="plain" class="destructive" disabled="true" changes="10">
+      <comment>destructive change.column-type item.label: text [text] -&gt; integer64 [bigint]
+not executed: destructive changes are not allowed</comment>
+      <sql>ALTER TABLE `item` MODIFY COLUMN `label` BIGINT</sql>
+    </statement>
+    <statement kind="plain" class="data" changes="1 3 4 5 8 9">
+      <comment>safe change.column-type item.title: text(40) [varchar(40)] -&gt; text(120) [varchar(120)]
+safe change.column-type item.qty: integer16 [smallint] -&gt; integer64 [bigint]
+data change.column-type item.big: integer64 [bigint] -&gt; integer16 [smallint]
+safe change.column-type item.price: decimal(10,2) [decimal(10,2)] -&gt; decimal(14,2) [decimal(14,2)]
+safe change.column-type item.day: date [date] -&gt; datetime [datetime]
+safe change.column-type item.flag: boolean [tinyint(1)] -&gt; text [text]</comment>
+      <sql>ALTER TABLE `item`
+  MODIFY COLUMN `title` VARCHAR(120),
+  MODIFY COLUMN `qty` BIGINT,
+  MODIFY COLUMN `big` SMALLINT,
+  MODIFY COLUMN `price` DECIMAL(14,2),
+  MODIFY COLUMN `day` DATETIME,
+  MODIFY COLUMN `flag` TEXT</sql>
+    </statement>
+  </script>
+</report>

@@ -1,0 +1,182 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<report xmlns="urn:polestorm:gosqldiffgo:report:1" version="1" engine="postgresql" class="destructive">
+  <summary changes="16" safe="11" data="3" destructive="2" unattended="false"/>
+  <notes>
+    <note>new schema: table orders: check expressions are carried over as written for sqlite</note>
+  </notes>
+  <changes>
+    <change id="1" code="change.column-add" class="safe" table="customer" object="email">
+      <new>text(120) [character varying(120)]</new>
+      <reason>existing rows get the default value or stay empty</reason>
+    </change>
+    <change id="2" code="change.column-add" class="safe" table="customer" object="vip">
+      <new>boolean [boolean] not null default false</new>
+      <reason>existing rows get the default value or stay empty</reason>
+    </change>
+    <change id="3" code="change.column-drop" class="destructive" table="customer" object="phone">
+      <old>text(20) [character varying(20)]</old>
+      <reason>the values of the column are lost</reason>
+    </change>
+    <change id="4" code="change.column-type" class="safe" table="customer" object="code">
+      <old>text(10) [character varying(10)]</old>
+      <new>text(16) [character varying(16)]</new>
+      <reason>every value of the old type fits the new one</reason>
+    </change>
+    <change id="5" code="change.column-type" class="safe" table="customer" object="name">
+      <old>text(80) [character varying(80)]</old>
+      <new>text(120) [character varying(120)]</new>
+      <reason>every value of the old type fits the new one</reason>
+    </change>
+    <change id="6" code="change.table-add" class="safe" table="product">
+      <new>3 columns</new>
+      <reason>a new table holds no data yet</reason>
+    </change>
+    <change id="7" code="change.column-type" class="safe" table="orders" object="customer_code">
+      <old>text(10) [character varying(10)]</old>
+      <new>text(16) [character varying(16)]</new>
+      <reason>every value of the old type fits the new one</reason>
+    </change>
+    <change id="8" code="change.column-type" class="safe" table="orders" object="made">
+      <old>date [date]</old>
+      <new>datetime [timestamp without time zone]</new>
+      <reason>every value of the old type has an exact form in the new one</reason>
+    </change>
+    <change id="9" code="change.column-type" class="safe" table="orders" object="total">
+      <old>decimal(10,2) [numeric(10,2)]</old>
+      <new>decimal(12,2) [numeric(12,2)]</new>
+      <reason>every value of the old type fits the new one</reason>
+    </change>
+    <change id="10" code="change.column-type" class="safe" table="orders" object="note">
+      <old>text(200) [character varying(200)]</old>
+      <new>text [text]</new>
+      <reason>every value of the old type fits the new one</reason>
+    </change>
+    <change id="11" code="change.check-add" class="data" table="orders" object="(total &gt;= 0)">
+      <new>(total &gt;= 0)</new>
+      <reason>the change fails when a row does not meet the condition</reason>
+    </change>
+    <change id="12" code="change.index-add" class="safe" table="orders" object="orders_customer">
+      <new>orders_customer (customer_code)</new>
+      <reason>an index holds no data of its own</reason>
+    </change>
+    <change id="13" code="change.column-add" class="safe" table="order_line" object="product_id">
+      <new>integer64 [bigint]</new>
+      <reason>existing rows get the default value or stay empty</reason>
+    </change>
+    <change id="14" code="change.column-drop" class="destructive" table="order_line" object="product">
+      <old>text(80) [character varying(80)] not null</old>
+      <reason>the values of the column are lost</reason>
+    </change>
+    <change id="15" code="change.column-type" class="data" table="order_line" object="qty">
+      <old>integer64 [bigint]</old>
+      <new>decimal(10,3) [numeric(10,3)]</new>
+      <reason>the change fails when a number has too many digits</reason>
+    </change>
+    <change id="16" code="change.foreign-key-add" class="data" table="order_line" object="(product_id) -&gt; product">
+      <new>(product_id) references product (id)</new>
+      <reason>the change fails when a row points to a record that does not exist</reason>
+    </change>
+  </changes>
+  <script engine="postgresql" executable="22" disabled="2">
+    <notes>
+      <note>new schema: table orders: check expressions are carried over as written for sqlite</note>
+      <note>the old schema does not name a foreign key of orders; the script assumes the name orders_customer_code_fkey, which the engine gives by default: check it</note>
+    </notes>
+    <statement kind="begin" class="safe">
+      <sql>BEGIN</sql>
+    </statement>
+    <statement kind="plain" class="safe">
+      <comment>the foreign key (customer_code) references customer (code) of orders is dropped and made again: the type of customer.code changes</comment>
+      <sql>ALTER TABLE "orders" DROP CONSTRAINT "orders_customer_code_fkey"</sql>
+    </statement>
+    <statement kind="plain" class="safe" changes="6">
+      <comment>safe change.table-add product: 3 columns</comment>
+      <sql>CREATE TABLE "product" (
+  "id" BIGINT NOT NULL GENERATED BY DEFAULT AS IDENTITY,
+  "name" CHARACTER VARYING(80) NOT NULL,
+  "price" NUMERIC(10,2) NOT NULL DEFAULT 0,
+  PRIMARY KEY ("id")
+)</sql>
+    </statement>
+    <statement kind="plain" class="safe" changes="1">
+      <comment>safe change.column-add customer.email: text(120) [character varying(120)]</comment>
+      <sql>ALTER TABLE "customer" ADD COLUMN "email" CHARACTER VARYING(120)</sql>
+    </statement>
+    <statement kind="plain" class="safe" changes="2">
+      <comment>safe change.column-add customer.vip: boolean [boolean] not null default false</comment>
+      <sql>ALTER TABLE "customer" ADD COLUMN "vip" BOOLEAN NOT NULL DEFAULT FALSE</sql>
+    </statement>
+    <statement kind="plain" class="safe" changes="4">
+      <comment>safe change.column-type customer.code: text(10) [character varying(10)] -&gt; text(16) [character varying(16)]</comment>
+      <sql>ALTER TABLE "customer" ALTER COLUMN "code" TYPE CHARACTER VARYING(16)</sql>
+    </statement>
+    <statement kind="plain" class="safe" changes="5">
+      <comment>safe change.column-type customer.name: text(80) [character varying(80)] -&gt; text(120) [character varying(120)]</comment>
+      <sql>ALTER TABLE "customer" ALTER COLUMN "name" TYPE CHARACTER VARYING(120)</sql>
+    </statement>
+    <statement kind="plain" class="safe" changes="7">
+      <comment>safe change.column-type orders.customer_code: text(10) [character varying(10)] -&gt; text(16) [character varying(16)]</comment>
+      <sql>ALTER TABLE "orders" ALTER COLUMN "customer_code" TYPE CHARACTER VARYING(16)</sql>
+    </statement>
+    <statement kind="plain" class="safe" changes="8">
+      <comment>safe change.column-type orders.made: date [date] -&gt; datetime [timestamp without time zone]</comment>
+      <sql>ALTER TABLE "orders" ALTER COLUMN "made" TYPE TIMESTAMP WITHOUT TIME ZONE USING "made"::TIMESTAMP WITHOUT TIME ZONE</sql>
+    </statement>
+    <statement kind="plain" class="safe" changes="9">
+      <comment>safe change.column-type orders.total: decimal(10,2) [numeric(10,2)] -&gt; decimal(12,2) [numeric(12,2)]</comment>
+      <sql>ALTER TABLE "orders" ALTER COLUMN "total" DROP DEFAULT</sql>
+    </statement>
+    <statement kind="plain" class="safe" changes="9">
+      <sql>ALTER TABLE "orders" ALTER COLUMN "total" TYPE NUMERIC(12,2)</sql>
+    </statement>
+    <statement kind="plain" class="safe" changes="9">
+      <sql>ALTER TABLE "orders" ALTER COLUMN "total" SET DEFAULT 0</sql>
+    </statement>
+    <statement kind="plain" class="safe" changes="10">
+      <comment>safe change.column-type orders.note: text(200) [character varying(200)] -&gt; text [text]</comment>
+      <sql>ALTER TABLE "orders" ALTER COLUMN "note" TYPE TEXT</sql>
+    </statement>
+    <statement kind="plain" class="safe" changes="13">
+      <comment>safe change.column-add order_line.product_id: integer64 [bigint]</comment>
+      <sql>ALTER TABLE "order_line" ADD COLUMN "product_id" BIGINT</sql>
+    </statement>
+    <statement kind="plain" class="data" changes="15">
+      <comment>data change.column-type order_line.qty: integer64 [bigint] -&gt; decimal(10,3) [numeric(10,3)]</comment>
+      <sql>ALTER TABLE "order_line" ALTER COLUMN "qty" DROP DEFAULT</sql>
+    </statement>
+    <statement kind="plain" class="data" changes="15">
+      <sql>ALTER TABLE "order_line" ALTER COLUMN "qty" TYPE NUMERIC(10,3) USING "qty"::NUMERIC(10,3)</sql>
+    </statement>
+    <statement kind="plain" class="data" changes="15">
+      <sql>ALTER TABLE "order_line" ALTER COLUMN "qty" SET DEFAULT 1</sql>
+    </statement>
+    <statement kind="plain" class="destructive" disabled="true" changes="3">
+      <comment>destructive change.column-drop customer.phone: text(20) [character varying(20)]
+not executed: destructive changes are not allowed</comment>
+      <sql>ALTER TABLE "customer" DROP COLUMN "phone"</sql>
+    </statement>
+    <statement kind="plain" class="destructive" disabled="true" changes="14">
+      <comment>destructive change.column-drop order_line.product: text(80) [character varying(80)] not null
+not executed: destructive changes are not allowed</comment>
+      <sql>ALTER TABLE "order_line" DROP COLUMN "product"</sql>
+    </statement>
+    <statement kind="plain" class="data" changes="11">
+      <comment>data change.check-add orders.(total &gt;= 0): (total &gt;= 0)</comment>
+      <sql>ALTER TABLE "orders" ADD CHECK (total &gt;= 0)</sql>
+    </statement>
+    <statement kind="plain" class="safe" changes="12">
+      <comment>safe change.index-add orders.orders_customer: orders_customer (customer_code)</comment>
+      <sql>CREATE INDEX "orders_customer" ON "orders" ("customer_code")</sql>
+    </statement>
+    <statement kind="plain" class="data" changes="16">
+      <comment>data change.foreign-key-add order_line.(product_id) -&gt; product: (product_id) references product (id)</comment>
+      <sql>ALTER TABLE "order_line" ADD FOREIGN KEY ("product_id") REFERENCES "product" ("id")</sql>
+    </statement>
+    <statement kind="plain" class="safe">
+      <sql>ALTER TABLE "orders" ADD FOREIGN KEY ("customer_code") REFERENCES "customer" ("code")</sql>
+    </statement>
+    <statement kind="commit" class="safe">
+      <sql>COMMIT</sql>
+    </statement>
+  </script>
+</report>

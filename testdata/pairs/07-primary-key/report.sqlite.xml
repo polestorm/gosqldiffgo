@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<report xmlns="urn:polestorm:gosqldiffgo:report:1" version="1" engine="sqlite" class="data">
+  <summary changes="3" safe="1" data="2" destructive="0" unattended="false"/>
+  <changes>
+    <change id="1" code="change.primary-key-add" class="data" table="tag">
+      <new>(name)</new>
+      <reason>the change fails when two rows have the same key or a key column is empty</reason>
+    </change>
+    <change id="2" code="change.primary-key-change" class="data" table="line">
+      <old>(doc, pos)</old>
+      <new>(doc, part, pos)</new>
+      <reason>the change fails when two rows have the same new key or a key column is empty</reason>
+    </change>
+    <change id="3" code="change.primary-key-drop" class="safe" table="loose">
+      <old>(code)</old>
+      <reason>the rows stay; only the rule is removed</reason>
+    </change>
+  </changes>
+  <script engine="sqlite" executable="19" disabled="0">
+    <notes>
+      <note>the script switches foreign keys off before its transaction and on after it; leave the last line out when the connection works with foreign keys off</note>
+    </notes>
+    <statement kind="pragma" class="safe">
+      <comment>tables are rebuilt: foreign keys are switched off for the transaction and checked before it ends</comment>
+      <sql>PRAGMA foreign_keys=OFF</sql>
+    </statement>
+    <statement kind="pragma" class="safe">
+      <comment>views and triggers that name a rebuilt table are left as they are while the table is replaced</comment>
+      <sql>PRAGMA legacy_alter_table=ON</sql>
+    </statement>
+    <statement kind="begin" class="safe">
+      <sql>BEGIN</sql>
+    </statement>
+    <statement kind="plain" class="data" changes="1">
+      <comment>data change.primary-key-add tag: (name)
+SQLite cannot make this change with ALTER TABLE: the table is built anew and its rows are copied</comment>
+      <sql>CREATE TABLE "gosqldiff_new_tag" (
+  "name" VARCHAR(40) NOT NULL,
+  PRIMARY KEY ("name")
+)</sql>
+    </statement>
+    <statement kind="plain" class="data" changes="1">
+      <sql>INSERT INTO "gosqldiff_new_tag" ("name")
+  SELECT "name" FROM "tag"</sql>
+    </statement>
+    <statement kind="plain" class="data" changes="1">
+      <sql>DROP TABLE "tag"</sql>
+    </statement>
+    <statement kind="plain" class="data" changes="1">
+      <sql>ALTER TABLE "gosqldiff_new_tag" RENAME TO "tag"</sql>
+    </statement>
+    <statement kind="plain" class="data" changes="2">
+      <comment>data change.primary-key-change line: (doc, pos) -&gt; (doc, part, pos)
+SQLite cannot make this change with ALTER TABLE: the table is built anew and its rows are copied</comment>
+      <sql>CREATE TABLE "gosqldiff_new_line" (
+  "doc" INTEGER NOT NULL,
+  "pos" INTEGER NOT NULL,
+  "part" INTEGER NOT NULL,
+  "text" VARCHAR(80),
+  PRIMARY KEY ("doc", "part", "pos")
+)</sql>
+    </statement>
+    <statement kind="plain" class="data" changes="2">
+      <sql>INSERT INTO "gosqldiff_new_line" ("doc", "pos", "part", "text")
+  SELECT "doc", "pos", "part", "text" FROM "line"</sql>
+    </statement>
+    <statement kind="plain" class="data" changes="2">
+      <sql>DROP TABLE "line"</sql>
+    </statement>
+    <statement kind="plain" class="data" changes="2">
+      <sql>ALTER TABLE "gosqldiff_new_line" RENAME TO "line"</sql>
+    </statement>
+    <statement kind="plain" class="safe" changes="3">
+      <comment>safe change.primary-key-drop loose: (code)
+SQLite cannot make this change with ALTER TABLE: the table is built anew and its rows are copied</comment>
+      <sql>CREATE TABLE "gosqldiff_new_loose" (
+  "code" VARCHAR(10) NOT NULL,
+  "text" VARCHAR(80)
+)</sql>
+    </statement>
+    <statement kind="plain" class="safe" changes="3">
+      <sql>INSERT INTO "gosqldiff_new_loose" ("code", "text")
+  SELECT "code", "text" FROM "loose"</sql>
+    </statement>
+    <statement kind="plain" class="safe" changes="3">
+      <sql>DROP TABLE "loose"</sql>
+    </statement>
+    <statement kind="plain" class="safe" changes="3">
+      <sql>ALTER TABLE "gosqldiff_new_loose" RENAME TO "loose"</sql>
+    </statement>
+    <statement kind="verify" class="safe">
+      <comment>this query must return no rows; a row is a broken foreign key, and then the transaction must be rolled back</comment>
+      <sql>PRAGMA foreign_key_check</sql>
+    </statement>
+    <statement kind="commit" class="safe">
+      <sql>COMMIT</sql>
+    </statement>
+    <statement kind="pragma" class="safe">
+      <sql>PRAGMA legacy_alter_table=OFF</sql>
+    </statement>
+    <statement kind="pragma" class="safe">
+      <sql>PRAGMA foreign_keys=ON</sql>
+    </statement>
+  </script>
+</report>

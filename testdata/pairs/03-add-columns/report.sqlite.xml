@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<report xmlns="urn:polestorm:gosqldiffgo:report:1" version="1" engine="sqlite" class="data">
+  <summary changes="5" safe="4" data="1" destructive="0" unattended="false"/>
+  <changes>
+    <change id="1" code="change.column-add" class="safe" table="product" object="description">
+      <new>text [text]</new>
+      <reason>existing rows get the default value or stay empty</reason>
+    </change>
+    <change id="2" code="change.column-add" class="safe" table="product" object="price">
+      <new>decimal(10,2) [decimal(10,2)] not null default 0</new>
+      <reason>existing rows get the default value or stay empty</reason>
+    </change>
+    <change id="3" code="change.column-add" class="safe" table="product" object="active">
+      <new>boolean [boolean] not null default true</new>
+      <reason>existing rows get the default value or stay empty</reason>
+    </change>
+    <change id="4" code="change.column-add" class="data" table="product" object="code">
+      <new>text(12) [varchar(12)] not null</new>
+      <reason>the column may not be empty and has no default, so the change fails when the table has rows</reason>
+    </change>
+    <change id="5" code="change.column-add" class="safe" table="product" object="added">
+      <new>datetime [datetime] default current_timestamp</new>
+      <reason>existing rows get the default value or stay empty</reason>
+    </change>
+  </changes>
+  <script engine="sqlite" executable="11" disabled="0">
+    <notes>
+      <note>the script switches foreign keys off before its transaction and on after it; leave the last line out when the connection works with foreign keys off</note>
+    </notes>
+    <statement kind="pragma" class="safe">
+      <comment>tables are rebuilt: foreign keys are switched off for the transaction and checked before it ends</comment>
+      <sql>PRAGMA foreign_keys=OFF</sql>
+    </statement>
+    <statement kind="pragma" class="safe">
+      <comment>views and triggers that name a rebuilt table are left as they are while the table is replaced</comment>
+      <sql>PRAGMA legacy_alter_table=ON</sql>
+    </statement>
+    <statement kind="begin" class="safe">
+      <sql>BEGIN</sql>
+    </statement>
+    <statement kind="plain" class="data" changes="1 2 3 4 5">
+      <comment>safe change.column-add product.description: text [text]
+safe change.column-add product.price: decimal(10,2) [decimal(10,2)] not null default 0
+safe change.column-add product.active: boolean [boolean] not null default true
+data change.column-add product.code: text(12) [varchar(12)] not null
+safe change.column-add product.added: datetime [datetime] default current_timestamp
+SQLite cannot make this change with ALTER TABLE: the table is built anew and its rows are copied</comment>
+      <sql>CREATE TABLE "gosqldiff_new_product" (
+  "id" INTEGER PRIMARY KEY,
+  "name" VARCHAR(80) NOT NULL,
+  "description" TEXT,
+  "price" DECIMAL(10,2) NOT NULL DEFAULT 0,
+  "active" BOOLEAN NOT NULL DEFAULT 1,
+  "code" VARCHAR(12) NOT NULL,
+  "added" DATETIME DEFAULT CURRENT_TIMESTAMP
+)</sql>
+    </statement>
+    <statement kind="plain" class="data" changes="1 2 3 4 5">
+      <sql>INSERT INTO "gosqldiff_new_product" ("id", "name")
+  SELECT "id", "name" FROM "product"</sql>
+    </statement>
+    <statement kind="plain" class="data" changes="1 2 3 4 5">
+      <sql>DROP TABLE "product"</sql>
+    </statement>
+    <statement kind="plain" class="data" changes="1 2 3 4 5">
+      <sql>ALTER TABLE "gosqldiff_new_product" RENAME TO "product"</sql>
+    </statement>
+    <statement kind="verify" class="safe">
+      <comment>this query must return no rows; a row is a broken foreign key, and then the transaction must be rolled back</comment>
+      <sql>PRAGMA foreign_key_check</sql>
+    </statement>
+    <statement kind="commit" class="safe">
+      <sql>COMMIT</sql>
+    </statement>
+    <statement kind="pragma" class="safe">
+      <sql>PRAGMA legacy_alter_table=OFF</sql>
+    </statement>
+    <statement kind="pragma" class="safe">
+      <sql>PRAGMA foreign_keys=ON</sql>
+    </statement>
+  </script>
+</report>

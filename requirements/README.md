@@ -13,3 +13,5 @@ Plik wymagań ma status `szkic` albo `przyjęte`; tylko przyjęte muszą mieć t
 | `DIFF` | `diff.md` | lista zmian, kody, klasy | 2 | przyjęte |
 | `DDL` | `ddl.md` | skrypt `CREATE` i `ALTER` dla trzech silników, przebudowa tabeli w SQLite | 3, 4 | przyjęte |
 | `LIVE` | `live.md` | schemat z żywej bazy, wykonanie skryptu | 5 | przyjęte |
+| `REP` | `report.md` | raport: struktura Go, XML, XSD | 6 | przyjęte |
+| `CMD` | `cmd.md` | polecenie `sqldiff` | 7 | przyjęte |

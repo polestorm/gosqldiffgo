@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<report xmlns="urn:polestorm:gosqldiffgo:report:1" version="1" engine="postgresql" class="data">
+  <summary changes="5" safe="4" data="1" destructive="0" unattended="false"/>
+  <changes>
+    <change id="1" code="change.column-not-null" class="data" table="account" object="email">
+      <old>nullable</old>
+      <new>not null</new>
+      <reason>the change fails when a row has no value in the column</reason>
+    </change>
+    <change id="2" code="change.column-nullable" class="safe" table="account" object="nick">
+      <old>not null</old>
+      <new>nullable</new>
+      <reason>every value that was allowed is still allowed</reason>
+    </change>
+    <change id="3" code="change.column-default" class="safe" table="account" object="status">
+      <old>'new'</old>
+      <new>'open'</new>
+      <reason>a default value concerns only new rows</reason>
+    </change>
+    <change id="4" code="change.column-default" class="safe" table="account" object="credit">
+      <old>0</old>
+      <new>no default</new>
+      <reason>a default value concerns only new rows</reason>
+    </change>
+    <change id="5" code="change.column-default" class="safe" table="account" object="seen">
+      <old>no default</old>
+      <new>current_timestamp</new>
+      <reason>a default value concerns only new rows</reason>
+    </change>
+  </changes>
+  <script engine="postgresql" executable="7" disabled="0">
+    <statement kind="begin" class="safe">
+      <sql>BEGIN</sql>
+    </statement>
+    <statement kind="plain" class="data" changes="1">
+      <comment>data change.column-not-null account.email: nullable -&gt; not null</comment>
+      <sql>ALTER TABLE "account" ALTER COLUMN "email" SET NOT NULL</sql>
+    </statement>
+    <statement kind="plain" class="safe" changes="2">
+      <comment>safe change.column-nullable account.nick: not null -&gt; nullable</comment>
+      <sql>ALTER TABLE "account" ALTER COLUMN "nick" DROP NOT NULL</sql>
+    </statement>
+    <statement kind="plain" class="safe" changes="3">
+      <comment>safe change.column-default account.status: 'new' -&gt; 'open'</comment>
+      <sql>ALTER TABLE "account" ALTER COLUMN "status" SET DEFAULT 'open'</sql>
+    </statement>
+    <statement kind="plain" class="safe" changes="4">
+      <comment>safe change.column-default account.credit: 0 -&gt; no default</comment>
+      <sql>ALTER TABLE "account" ALTER COLUMN "credit" DROP DEFAULT</sql>
+    </statement>
+    <statement kind="plain" class="safe" changes="5">
+      <comment>safe change.column-default account.seen: no default -&gt; current_timestamp</comment>
+      <sql>ALTER TABLE "account" ALTER COLUMN "seen" SET DEFAULT CURRENT_TIMESTAMP</sql>
+    </statement>
+    <statement kind="commit" class="safe">
+      <sql>COMMIT</sql>
+    </statement>
+  </script>
+</report>

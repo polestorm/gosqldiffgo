@@ -17,9 +17,12 @@ Test data (not part of the library; used only by the tests):
   https://github.com/jOOQ/sakila, Copyright (c) 2021, jOOQ Object Oriented Querying (BSD 2-Clause License)
   in sqlread/testdata/sakila (licence text: LICENSE there)
 
-The library itself has no dependencies. The test module tools/enginetest, which is not part of the library,
-uses these database drivers (pinned in its go.mod):
+The library itself has no dependencies. The command cmd/sqldiff and the test module tools/enginetest, which
+are separate modules, use these database drivers (pinned in their go.mod):
 
   modernc.org/sqlite (BSD 3-Clause License)
   github.com/go-sql-driver/mysql (Mozilla Public License 2.0)
   github.com/jackc/pgx/v5 (MIT License)
+
+The test module tools/xsdcheck uses github.com/polestorm/goxsdgo and github.com/polestorm/goxmlgo
+(Apache License 2.0), modules of the same family.
