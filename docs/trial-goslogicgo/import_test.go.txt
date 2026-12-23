@@ -1,0 +1,174 @@
+package trial
+
+import (
+	"fmt"
+	"os"
+	"path/filepath"
+	"sort"
+	"strings"
+	"testing"
+
+	"github.com/polestorm/goslogicgo/sqlimport"
+	ds "github.com/polestorm/gosqldiffgo/schema"
+	"github.com/polestorm/gosqldiffgo/sqlread"
+)
+
+// slogicType: typ slogic, jaki sqlimport nadałby kolumnie o typie z modelu gosqldiffgo.
+func slogicType(t ds.Type) string {
+	switch t.Kind {
+	case ds.Text:
+		if t.Length > 0 {
+			return fmt.Sprintf("varchar(%d)", t.Length)
+		}
+		return "text"
+	case ds.Integer:
+		return "int"
+	case ds.Decimal:
+		if t.Precision > 0 {
+			return fmt.Sprintf("decimal(%d,%d)", t.Precision, t.Scale)
+		}
+		return "decimal"
+	case ds.Float:
+		return "float?"
+	case ds.Boolean:
+		return "bool"
+	case ds.Date:
+		return "date"
+	case ds.DateTime:
+		return "datetime"
+	case ds.Time:
+		return "time?"
+	case ds.Binary:
+		return "binary?"
+	}
+	return "other?"
+}
+
+// TestImportAgainstSqlimport: te same skrypty czytane przez sqlimport i przez gosqldiffgo; różnice to lista
+// braków albo świadomych różnic. Test niczego nie wymusza poza zgodnością listy tabel: wypisuje podsumowanie.
+func TestImportAgainstSqlimport(t *testing.T) {
+	files, _ := filepath.Glob("../sqlimport/testdata/*/*.sql")
+	more, _ := filepath.Glob("../sqlimport/testdata/*.sql")
+	files = append(files, more...)
+	if len(files) == 0 {
+		t.Fatal("no scripts")
+	}
+	for _, f := range files {
+		src, err := os.ReadFile(f)
+		if err != nil {
+			t.Fatal(err)
+		}
+		old := sqlimport.Convert(src, "")
+		res, err := sqlread.Read(src, sqlread.Options{})
+		if err != nil {
+			t.Errorf("%s: %v", f, err)
+			continue
+		}
+		if string(res.Schema.Engine) != old.Dialect {
+			t.Errorf("%s: dialect %q, sqlimport says %q", f, res.Schema.Engine, old.Dialect)
+		}
+		kinds := map[string]int{}
+		var lines []string
+		differ := func(kind, format string, args ...any) {
+			kinds[kind]++
+			lines = append(lines, kind+": "+fmt.Sprintf(format, args...))
+		}
+		seen := map[string]bool{}
+		for _, ot := range old.Tables {
+			seen[ds.Fold(ot.Source)] = true
+			nt := res.Schema.Table(ot.Source)
+			if nt == nil {
+				differ("table only in sqlimport", "%s", ot.Source)
+				continue
+			}
+			var key []string
+			if nt.PrimaryKey != nil {
+				key = nt.PrimaryKey.Columns
+			}
+			if !ds.SameColumns(key, ot.Key) {
+				differ("primary key", "%s: %v, sqlimport %v", ot.Source, key, ot.Key)
+			}
+			if len(nt.Columns) != len(ot.Columns) {
+				differ("column count", "%s: %d, sqlimport %d", ot.Source, len(nt.Columns), len(ot.Columns))
+			}
+			for _, oc := range ot.Columns {
+				nc := nt.Column(oc.Source)
+				if nc == nil {
+					differ("column only in sqlimport", "%s.%s", ot.Source, oc.Source)
+					continue
+				}
+				where := ot.Source + "." + oc.Source
+				if got := slogicType(nc.Type); got != oc.Type {
+					differ("type "+got+" / sqlimport "+oc.Type, "%s [%s]", where, nc.Type.Native)
+				}
+				inKey := nt.InPrimaryKey(nc.Name)
+				if nc.NotNull != (oc.NotNull || inKey) {
+					differ("not null", "%s: %v, sqlimport %v", where, nc.NotNull, oc.NotNull)
+				}
+				if nc.Auto != oc.Auto {
+					differ("auto", "%s: %v, sqlimport %v", where, nc.Auto, oc.Auto)
+				}
+				if (nc.Default != nil) != (oc.Default != "") {
+					differ("default", "%s: %v, sqlimport %q", where, nc.Default, oc.Default)
+				}
+				var fk *ds.ForeignKey
+				for _, k := range nt.ForeignKeys {
+					if len(k.Columns) == 1 && ds.SameName(k.Columns[0], nc.Name) {
+						fk = k
+					}
+				}
+				switch {
+				case fk == nil && oc.RefTable != "":
+					differ("foreign key only in sqlimport", "%s -> %s", where, oc.RefTable)
+				case fk != nil && oc.RefTable == "":
+					differ("foreign key only in gosqldiffgo", "%s -> %s", where, fk.RefTable)
+				case fk != nil && (!ds.SameName(fk.RefTable, oc.RefTable) || !strings.EqualFold(fk.OnDelete, strings.ReplaceAll(oc.OnDelete, "_", " "))):
+					differ("foreign key differs", "%s: %s on delete %q, sqlimport %s on delete %q", where, fk.RefTable, fk.OnDelete, oc.RefTable, oc.OnDelete)
+				}
+				unique := false
+				for _, u := range nt.Uniques {
+					if len(u.Columns) == 1 && ds.SameName(u.Columns[0], nc.Name) {
+						unique = true
+					}
+				}
+				for _, x := range nt.Indexes {
+					if x.Unique && len(x.Columns) == 1 && ds.SameName(x.Columns[0], nc.Name) && x.Expr == "" {
+						unique = true
+					}
+				}
+				if unique != oc.Unique {
+					differ("unique", "%s: %v, sqlimport %v", where, unique, oc.Unique)
+				}
+			}
+			if len(nt.Checks) != len(ot.Checks) {
+				differ("checks", "%s: %d, sqlimport %d", ot.Source, len(nt.Checks), len(ot.Checks))
+			}
+		}
+		for _, nt := range res.Schema.Tables {
+			if !seen[ds.Fold(nt.Name)] {
+				differ("table only in gosqldiffgo", "%s", nt.Name)
+			}
+		}
+		indexes := 0
+		for _, nt := range res.Schema.Tables {
+			indexes += len(nt.Indexes)
+		}
+		var names []string
+		for k := range kinds {
+			names = append(names, k)
+		}
+		sort.Strings(names)
+		t.Logf("%s (%s): %d tables (sqlimport %d), %d indexes (sqlimport %d), %d notes (sqlimport %d), data statements %d (sqlimport inserts %d)",
+			f, res.Schema.Engine, len(res.Schema.Tables), len(old.Tables), indexes, len(old.Indexes), len(res.Notes), len(old.Notes), res.Data, old.Inserts)
+		for _, k := range names {
+			first := ""
+			for _, l := range lines {
+				if strings.HasPrefix(l, k+": ") {
+					first = strings.TrimPrefix(l, k+": ")
+					break
+				}
+			}
+			t.Logf("    %3d × %s   (e.g. %s)", kinds[k], k, first)
+		}
+	}
+}

@@ -28,3 +28,6 @@ Versions follow semantic versioning. In 0.x the API may change; an incompatible 
   a list of changes or a report. It only reads databases.
 - 2026-12-23: fuzzer `ddl.FuzzAlter` over the whole path (reader, comparison, script); it found that
   `diff.Result.Patch` kept the old spelling of a type when only the numbering by the database changed. Fixed.
+- 2026-12-23: trial in a copy of goslogicgo (`docs/trial-goslogicgo/`): its `sqldb.Create` replaced by
+  `ddl.Create`, an existing SQLite database upgraded with `diff`, `ddl` and `livedb`, its script reader compared
+  with `sqlread`.

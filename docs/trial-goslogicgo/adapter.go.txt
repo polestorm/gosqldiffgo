@@ -1,0 +1,169 @@
+// Package trial: próba zastąpienia sqldb.Create i sqlimport z goslogicgo biblioteką gosqldiffgo (etap 9).
+package trial
+
+import (
+	"strings"
+
+	gs "github.com/polestorm/goslogicgo/schema"
+	"github.com/polestorm/gosqldiffgo/ddl"
+	ds "github.com/polestorm/gosqldiffgo/schema"
+)
+
+// ToDiff przekłada schemat slogic na model gosqldiffgo dla danego silnika.
+func ToDiff(s *gs.Schema, engine ds.Engine) *ds.Schema {
+	out := &ds.Schema{Engine: engine}
+	for _, t := range s.Tables {
+		nt := &ds.Table{Name: t.Name.Text}
+		for _, c := range t.Columns {
+			nc := &ds.Column{Name: c.Name.Text, NotNull: c.NotNull || c.PrimaryKey, Auto: c.Auto}
+			switch c.Type.Kind {
+			case gs.Text:
+				nc.Type = ds.Type{Kind: ds.Text, Length: c.Type.MaxLength}
+			case gs.Int:
+				nc.Type = ds.Type{Kind: ds.Integer, Bits: 64}
+			case gs.Decimal:
+				nc.Type = ds.Type{Kind: ds.Decimal, Precision: c.Type.Precision, Scale: c.Type.Scale}
+				if c.Type.Precision == 0 {
+					nc.Type.Precision, nc.Type.Scale = 38, 10
+				}
+			case gs.Bool:
+				nc.Type = ds.Type{Kind: ds.Boolean}
+			case gs.Date:
+				nc.Type = ds.Type{Kind: ds.Date}
+			case gs.DateTime:
+				nc.Type = ds.Type{Kind: ds.DateTime}
+			}
+			if engine == ds.SQLite {
+				// sqldb.CreateSQLite pisze typy składowania SQLite: daty jako TEXT, bool jako INTEGER
+				nc.Type = ds.ParseNative(engine, map[gs.Kind]string{gs.Text: "TEXT", gs.Int: "INTEGER", gs.Decimal: "NUMERIC",
+					gs.Bool: "INTEGER", gs.Date: "TEXT", gs.DateTime: "TEXT"}[c.Type.Kind])
+			}
+			if c.Native != "" {
+				nc.Type = ds.ParseNative(engine, c.Native)
+			}
+			if c.Auto && engine == ds.SQLite {
+				nc.AutoNative = "autoincrement"
+			}
+			if d := c.Default; d != nil {
+				switch d.Kind {
+				case "number":
+					nc.Default = &ds.Default{Kind: ds.DefaultNumber, Text: d.Text}
+				case "text":
+					nc.Default = &ds.Default{Kind: ds.DefaultText, Text: d.Text}
+				case "bool", "true", "false":
+					yes := strings.EqualFold(d.Text, "true") || d.Kind == "true"
+					if engine == ds.SQLite {
+						nc.Default = &ds.Default{Kind: ds.DefaultNumber, Text: map[bool]string{true: "1", false: "0"}[yes]}
+					} else {
+						nc.Default = &ds.Default{Kind: ds.DefaultBool, Text: map[bool]string{true: "true", false: "false"}[yes]}
+					}
+				case "function":
+					if engine == ds.SQLite {
+						fn := "DATETIME"
+						if strings.EqualFold(d.Text, "current_date") {
+							fn = "DATE"
+						}
+						nc.Default = &ds.Default{Kind: ds.DefaultExpression, Text: fn + "('now', 'localtime')"}
+					} else if strings.EqualFold(d.Text, "current_date") {
+						nc.Default = &ds.Default{Kind: ds.DefaultToday}
+					} else {
+						nc.Default = &ds.Default{Kind: ds.DefaultNow}
+					}
+				}
+			}
+			nt.Columns = append(nt.Columns, nc)
+			if c.Unique {
+				nt.Uniques = append(nt.Uniques, &ds.Key{Columns: []string{c.Name.Text}})
+			}
+			if r := c.References; r != nil {
+				fk := &ds.ForeignKey{Columns: []string{c.Name.Text}, RefTable: r.Table.Text, OnDelete: strings.ToLower(r.OnDelete)}
+				if target := s.Table(r.Table.Text); target != nil {
+					fk.RefTable = target.Name.Text
+					if r.Column.Text != "" {
+						if col := target.Column(r.Column.Text); col != nil {
+							fk.RefColumns = []string{col.Name.Text}
+						}
+					} else if len(target.PrimaryKey) == 1 {
+						fk.RefColumns = []string{target.PrimaryKey[0].Name.Text}
+					}
+				}
+				nt.ForeignKeys = append(nt.ForeignKeys, fk)
+			}
+		}
+		if len(t.PrimaryKey) > 0 {
+			nt.PrimaryKey = &ds.Key{Columns: colNames(t.PrimaryKey)}
+		}
+		for _, u := range t.Unique {
+			nt.Uniques = append(nt.Uniques, &ds.Key{Columns: colNames(u)})
+		}
+		for _, k := range t.Checks {
+			nt.Checks = append(nt.Checks, &ds.Check{Name: k.Name.Text, Expr: cond(k.Cond, engine)})
+		}
+		out.Tables = append(out.Tables, nt)
+	}
+	for _, x := range s.Indexes {
+		if t := out.Table(x.Table.Name.Text); t != nil {
+			t.Indexes = append(t.Indexes, &ds.Index{Name: x.Name.Text, Columns: colNames(x.Columns), Unique: x.Unique})
+		}
+	}
+	return out
+}
+
+func colNames(cols []*gs.Column) []string {
+	out := make([]string, len(cols))
+	for i, c := range cols {
+		out[i] = c.Name.Text
+	}
+	return out
+}
+
+// cond pisze warunek check tak jak sqldb (nawiasy wokół każdego działania, nazwy w cudzysłowach silnika).
+func cond(c *gs.Cond, engine ds.Engine) string {
+	arg := func(i int) string { return cond(c.Args[i], engine) }
+	switch c.Op {
+	case "column":
+		return ddl.Quote(engine, c.Column.Text)
+	case "value":
+		switch c.Value.Kind {
+		case "text":
+			return "'" + strings.ReplaceAll(c.Value.Text, "'", "''") + "'"
+		case "bool":
+			if engine == ds.SQLite {
+				if strings.EqualFold(c.Value.Text, "true") {
+					return "1"
+				}
+				return "0"
+			}
+			return strings.ToUpper(c.Value.Text)
+		}
+		return c.Value.Text
+	case "not":
+		return "(NOT " + arg(0) + ")"
+	case "is null", "is not null":
+		return "(" + arg(0) + " " + strings.ToUpper(c.Op) + ")"
+	case "in", "not in":
+		var list []string
+		for i := 1; i < len(c.Args); i++ {
+			list = append(list, arg(i))
+		}
+		return "(" + arg(0) + " " + strings.ToUpper(c.Op) + " (" + strings.Join(list, ", ") + "))"
+	case "between", "not between":
+		return "(" + arg(0) + " " + strings.ToUpper(c.Op) + " " + arg(1) + " AND " + arg(2) + ")"
+	}
+	return "(" + arg(0) + " " + strings.ToUpper(c.Op) + " " + arg(1) + ")"
+}
+
+// Create zastępuje sqldb.Create: te same polecenia, pisane przez gosqldiffgo.
+func Create(s *gs.Schema, engine string) []string {
+	e, ok := ds.ParseEngine(engine)
+	if !ok || s == nil {
+		return nil
+	}
+	var out []string
+	for _, st := range ddl.Create(ToDiff(s, e), e).Statements {
+		if st.SQL != "" && !st.Disabled {
+			out = append(out, st.SQL)
+		}
+	}
+	return out
+}

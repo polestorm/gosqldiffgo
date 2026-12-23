@@ -1,0 +1,183 @@
+package trial
+
+import (
+	"context"
+	"database/sql"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+
+	gs "github.com/polestorm/goslogicgo/schema"
+	"github.com/polestorm/goslogicgo/sqldb"
+	"github.com/polestorm/gosqldiffgo/ddl"
+	"github.com/polestorm/gosqldiffgo/diff"
+	"github.com/polestorm/gosqldiffgo/livedb"
+	ds "github.com/polestorm/gosqldiffgo/schema"
+	"github.com/polestorm/gosqldiffgo/sqlread"
+
+	_ "modernc.org/sqlite"
+)
+
+var ctx = context.Background()
+
+func schemas(t *testing.T) map[string]*gs.Schema {
+	t.Helper()
+	out := map[string]*gs.Schema{}
+	files, _ := filepath.Glob("../examples/*/schema.sql")
+	more, _ := filepath.Glob("../tools/demo/testdata/*/schema.sql")
+	for _, f := range append(files, more...) {
+		src, err := os.ReadFile(f)
+		if err != nil {
+			t.Fatal(err)
+		}
+		s, problems := gs.Parse(src, gs.Options{})
+		if len(problems) != 0 {
+			t.Logf("%s: not a slogic schema file, left out: %v", f, problems[0])
+			continue
+		}
+		out[f] = s
+	}
+	if len(out) < 5 {
+		t.Fatalf("%d schemas", len(out))
+	}
+	return out
+}
+
+func open(t *testing.T, script []string) *sql.DB {
+	t.Helper()
+	db, err := sql.Open("sqlite", ":memory:")
+	if err != nil {
+		t.Fatal(err)
+	}
+	db.SetMaxOpenConns(1)
+	t.Cleanup(func() { db.Close() })
+	for _, st := range script {
+		if _, err := db.Exec(st); err != nil {
+			t.Fatalf("%v\n%s", err, st)
+		}
+	}
+	return db
+}
+
+func live(t *testing.T, db *sql.DB) *ds.Schema {
+	t.Helper()
+	res, err := livedb.Read(ctx, db, ds.SQLite)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, n := range res.Notes {
+		t.Errorf("livedb note: %s", n.Text)
+	}
+	return res.Schema
+}
+
+func both(t *testing.T, name string, a, b *ds.Schema, e ds.Engine) {
+	t.Helper()
+	if res := diff.Compare(a, b, diff.Options{Engine: e}); len(res.Changes) != 0 {
+		t.Errorf("%s:\n%s", name, res)
+	}
+	if res := diff.Compare(b, a, diff.Options{Engine: e}); len(res.Changes) != 0 {
+		t.Errorf("%s (reversed):\n%s", name, res)
+	}
+}
+
+// TestCreateText: skrypt sqldb.Create i skrypt gosqldiffgo opisują ten sam schemat, dla każdego silnika
+// (porównanie tekstów przez czytnik, bez serwera).
+func TestCreateText(t *testing.T) {
+	for file, s := range schemas(t) {
+		for _, e := range ds.Engines {
+			old := strings.Join(sqldb.Create(s, string(e)), ";\n") + ";"
+			new := strings.Join(Create(s, string(e)), ";\n") + ";"
+			a, err := sqlread.Read([]byte(old), sqlread.Options{Engine: e})
+			if err != nil {
+				t.Fatal(err)
+			}
+			b, err := sqlread.Read([]byte(new), sqlread.Options{Engine: e})
+			if err != nil {
+				t.Fatal(err)
+			}
+			for _, n := range a.Warnings() {
+				t.Errorf("%s %s: the reader warns about sqldb.Create: %s", file, e, n.Text)
+			}
+			both(t, file+" "+string(e)+": sqldb.Create against gosqldiffgo", a.Schema, b.Schema, e)
+			both(t, file+" "+string(e)+": the model against sqldb.Create", ToDiff(s, e), a.Schema, e)
+		}
+	}
+}
+
+// TestCreateSQLite: na prawdziwym SQLite baza założona przez sqldb.Create i baza założona przez gosqldiffgo
+// mają ten sam schemat; baza sqldb.Create porównana ze schematem programu nie daje żadnej zmiany (to jest
+// warunek, żeby program mógł przy starcie pytać „czy baza jest aktualna”); dane przykładu wchodzą do obu.
+func TestCreateSQLite(t *testing.T) {
+	for file, s := range schemas(t) {
+		oldDB := open(t, sqldb.Create(s, "sqlite"))
+		newDB := open(t, Create(s, "sqlite"))
+		both(t, file+": two databases", live(t, oldDB), live(t, newDB), ds.SQLite)
+		both(t, file+": the database of sqldb.Create against the schema of the program", live(t, oldDB), ToDiff(s, ds.SQLite), ds.SQLite)
+		if seed, err := os.ReadFile(filepath.Join(filepath.Dir(file), "seed.sql")); err == nil {
+			for _, db := range []*sql.DB{oldDB, newDB} {
+				if _, err := db.Exec(string(seed)); err != nil {
+					t.Errorf("%s: seed: %v", file, err)
+				}
+			}
+		}
+	}
+}
+
+// TestUpgrade: baza założona dawnym sqldb.Create, program dostaje nowszy schemat (nowa kolumna, nowa tabela,
+// nowy indeks): zmiany są bezpieczne, skrypt wykonuje się sam, po nim baza nie różni się od schematu, a dane
+// zostają. Potem zmiana, która nie jest bezpieczna (not null), zostaje dla człowieka.
+func TestUpgrade(t *testing.T) {
+	parse := func(src string) *gs.Schema {
+		s, problems := gs.Parse([]byte(src), gs.Options{})
+		if len(problems) != 0 {
+			t.Fatal(problems)
+		}
+		return s
+	}
+	v1 := parse(`schema for sqlite;
+create table Customers (Id int primary key auto, Code text not null unique, Name text not null default 'x');
+create table Orders (Id int primary key auto, CustomerId int not null references Customers on delete cascade, Total decimal(12,2), check (Total >= 0));
+`)
+	v2 := parse(`schema for sqlite;
+create table Customers (Id int primary key auto, Code text not null unique, Name text not null default 'x', Email varchar(120), Active bool not null default true);
+create table Orders (Id int primary key auto, CustomerId int not null references Customers on delete cascade, Total decimal(12,2), Day date, check (Total >= 0));
+create table Notes (Id int primary key auto, OrderId int not null references Orders on delete cascade, Body text);
+create index OrdersDay on Orders (Day);
+`)
+	v3 := parse(`schema for sqlite;
+create table Customers (Id int primary key auto, Code text not null unique, Name text not null default 'x', Email varchar(120) not null, Active bool not null default true);
+create table Orders (Id int primary key auto, CustomerId int not null references Customers on delete cascade, Total decimal(12,2), Day date, check (Total >= 0));
+create table Notes (Id int primary key auto, OrderId int not null references Orders on delete cascade, Body text);
+create index OrdersDay on Orders (Day);
+`)
+	db := open(t, sqldb.Create(v1, "sqlite"))
+	if _, err := db.Exec(`PRAGMA foreign_keys=ON; INSERT INTO Customers (Code) VALUES ('C1'); INSERT INTO Orders (CustomerId, Total) VALUES (1, 5)`); err != nil {
+		t.Fatal(err)
+	}
+	res := diff.Compare(live(t, db), ToDiff(v2, ds.SQLite), diff.Options{})
+	if res.Class() != diff.Safe || len(res.Changes) != 5 {
+		t.Fatalf("v1 -> v2:\n%s", res)
+	}
+	sc, err := ddl.Alter(res, ddl.Options{SafeOnly: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := livedb.ApplyDB(ctx, db, sc); err != nil {
+		t.Fatalf("%v\n%s", err, sc)
+	}
+	both(t, "after the upgrade", live(t, db), ToDiff(v2, ds.SQLite), ds.SQLite)
+	var n int
+	if err := db.QueryRow(`SELECT count(*) FROM Orders o JOIN Customers c ON c.Id = o.CustomerId WHERE c.Active = 1`).Scan(&n); err != nil || n != 1 {
+		t.Errorf("the rows after the upgrade: %d, %v", n, err)
+	}
+	res = diff.Compare(live(t, db), ToDiff(v3, ds.SQLite), diff.Options{})
+	if res.Class() != diff.Data || len(res.Changes) != 1 || res.Changes[0].Code != diff.ColumnNotNull {
+		t.Fatalf("v2 -> v3:\n%s", res)
+	}
+	sc, _ = ddl.Alter(res, ddl.Options{SafeOnly: true})
+	if !sc.Empty() || sc.Disabled() == 0 {
+		t.Errorf("a data change must wait for a person:\n%s", sc)
+	}
+}
