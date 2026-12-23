@@ -104,12 +104,14 @@ func PatchTable(t *schema.Table, ch *Change) {
 		}
 	case UniqueDrop:
 		if ch.OldKey != nil {
-			for i, u := range t.Uniques {
-				if schema.SameColumns(u.Columns, ch.OldKey.Columns) {
-					t.Uniques = append(t.Uniques[:i], t.Uniques[i+1:]...)
-					break
+			// ograniczenia unikalne to zbiór według kolumn: powtórzone znika razem z pierwszym
+			kept := t.Uniques[:0:0]
+			for _, u := range t.Uniques {
+				if !schema.SameColumns(u.Columns, ch.OldKey.Columns) {
+					kept = append(kept, u)
 				}
 			}
+			t.Uniques = kept
 		} else if ch.OldIndex != nil {
 			dropIndex(t, ch.OldIndex.Name)
 		}

@@ -1,0 +1,4 @@
+go test fuzz v1
+[]byte("CREATE TABLE A(A UNIQUE UNIQUE)")
+[]byte("CREATE TABLE A(A0)")
+byte('\x00')

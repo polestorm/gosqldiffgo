@@ -50,6 +50,17 @@ come from one commit.
 
 Local check after the fix: `ddl.FuzzAlter`, owner's Mac, 2 workers, 100 s, 120 681 executions, nothing found.
 
+Campaign of `306a2a3` (planned as the one before):
+
+| Date | Commit | Fuzzer | Station | From–to | Wall time | Workers | Core hours | Executions | Found |
+|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-23 | `306a2a3` | `ddl.FuzzAlter` | M5 Pro (darwin/arm64) | 05:55–06:04 | 594 s (of 240 min planned) | 6 | 1.0 | 17 858 634 | a unique constraint written twice on the same columns (`A UNIQUE UNIQUE`): the list of changes names it once, and `diff.Result.Patch` removed only one of the two. Stopped at the finding; fixed in the next commit, input kept as `ddl/testdata/fuzz/FuzzAlter/38ec42ffc2f9c3ef`. |
+
+`sqlread.FuzzRead` of this campaign was still running when this was written; its row follows when it ends. The
+fix changes `diff/patch.go` only, so only `ddl.FuzzAlter` is submitted again on the fixed commit.
+
+Local check after the fix: `ddl.FuzzAlter`, owner's Mac, 2 workers, 110 s, 35 073 executions, nothing found.
+
 ## Corpus runs
 
 No run yet.
