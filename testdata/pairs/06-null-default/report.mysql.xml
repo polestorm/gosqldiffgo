@@ -41,9 +41,9 @@ safe change.column-default account.seen: no default -&gt; current_timestamp</com
       <sql>ALTER TABLE `account`
   MODIFY COLUMN `email` VARCHAR(120) NOT NULL,
   MODIFY COLUMN `nick` VARCHAR(40),
+  MODIFY COLUMN `seen` DATETIME DEFAULT CURRENT_TIMESTAMP,
   ALTER COLUMN `status` SET DEFAULT 'open',
-  ALTER COLUMN `credit` DROP DEFAULT,
-  ALTER COLUMN `seen` SET DEFAULT CURRENT_TIMESTAMP</sql>
+  ALTER COLUMN `credit` DROP DEFAULT</sql>
     </statement>
   </script>
 </report>

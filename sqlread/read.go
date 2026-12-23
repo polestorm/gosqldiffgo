@@ -959,6 +959,9 @@ func (r *reader) parseDefault(c *schema.Column, expr []token) *schema.Default {
 	for len(plain) >= 2 && plain[0].sign("(") && plain[len(plain)-1].sign(")") && balanced(plain[1:len(plain)-1]) {
 		plain = plain[1 : len(plain)-1]
 	}
+	if len(plain) == 2 && plain[0].kind != 's' && strings.HasPrefix(plain[0].text, "_") && plain[1].kind == 's' {
+		plain = plain[1:] // MySQL oddaje napis z nazwą zestawu znaków: _utf8mb4'G'
+	}
 	if len(plain) == 0 {
 		return nil
 	}

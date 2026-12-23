@@ -493,6 +493,10 @@ func (p *plan) mysql() {
 			case diff.ColumnDefault:
 				if p.enabled(ch) {
 					diff.PatchTable(&schema.Table{Columns: []*schema.Column{rewritten[key]}}, ch)
+					if d := ch.NewColumn.Default; d != nil && d.Kind != schema.DefaultNumber && d.Kind != schema.DefaultText && d.Kind != schema.DefaultBool {
+						// ALTER COLUMN … SET DEFAULT przyjmuje w MySQL tylko stałą; chwilę bieżącą ustawia MODIFY
+						needModify[key] = true
+					}
 				}
 			}
 		}
@@ -544,7 +548,17 @@ func (p *plan) mysql() {
 			case diff.ColumnDefault:
 				switch {
 				case needModify[key] && p.enabled(ch):
-					use(ch, new([]string), "") // wartość domyślna jest w MODIFY COLUMN
+					// wartość domyślna jest w MODIFY COLUMN: w tym, który już stoi, albo w dopisanym tutaj
+					clause := "MODIFY COLUMN " + w.column(t, rewritten[key])
+					found := false
+					for _, m := range modifies {
+						found = found || m == clause
+					}
+					if found {
+						use(ch, new([]string), "")
+					} else {
+						use(ch, &modifies, clause)
+					}
 				case ch.NewColumn.Default == nil:
 					use(ch, &defaults, "ALTER COLUMN "+name+" DROP DEFAULT")
 				default:

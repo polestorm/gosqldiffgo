@@ -4,6 +4,8 @@ import (
 	"database/sql"
 	"fmt"
 	"os"
+	"path/filepath"
+	"regexp"
 	"strings"
 	"testing"
 
@@ -106,11 +108,28 @@ func (s *server) read(t *testing.T, db *sql.DB) *schema.Schema {
 	return res.Schema
 }
 
-func (s *server) create(t *testing.T, db *sql.DB, want *schema.Schema) {
+func (s *server) create(t *testing.T, db *sql.DB, want *schema.Schema) bool {
 	t.Helper()
 	sc := ddl.Create(want, s.engine)
 	if err := livedb.ApplyDB(ctx, db, sc); err != nil {
-		t.Fatalf("%v\n%s", err, sc)
+		t.Errorf("%v\n%s", err, sc)
+		return false
+	}
+	return true
+}
+
+// ownTypes zakłada typy własne skryptu (CREATE TYPE, CREATE DOMAIN): biblioteka ich nie przenosi, a kolumny
+// tego samego silnika z nich korzystają.
+func (s *server) ownTypes(t *testing.T, db *sql.DB, name string) {
+	t.Helper()
+	src, err := os.ReadFile(filepath.Join(corpusDir, name+".sql"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, m := range regexp.MustCompile(`(?s)CREATE (TYPE|DOMAIN) [^;]*;`).FindAllString(string(src), -1) {
+		if _, err := db.ExecContext(ctx, m); err != nil {
+			t.Fatalf("%s: %v", name, err)
+		}
 	}
 }
 
@@ -122,7 +141,12 @@ func serverPairs(t *testing.T, engine schema.Engine) {
 		src := testkit.Corpus(t, corpusDir, c.Name, c.Engine)
 		want, _ := schema.Resolve(src, engine)
 		db := s.fresh(t)
-		s.create(t, db, src)
+		if engine == c.Engine {
+			s.ownTypes(t, db, c.Name)
+		}
+		if !s.create(t, db, src) {
+			continue
+		}
 		if res := diff.Compare(s.read(t, db), want, diff.Options{Engine: engine}); len(res.Changes) != 0 {
 			t.Errorf("%s: the schema read back differs from the one written:\n%s", c.Name, res)
 		}
@@ -140,8 +164,10 @@ func serverPairs(t *testing.T, engine schema.Engine) {
 		for _, v := range variants {
 			name := p.Name + "/" + v.name
 			db := s.fresh(t)
-			s.create(t, db, p.Old)
-			res := diff.Compare(s.read(t, db), p.New, diff.Options{})
+			if !s.create(t, db, p.Old) {
+				continue
+			}
+			res := diff.Compare(s.read(t, db), p.New, diff.Options{Engine: engine})
 			sc, err := ddl.Alter(res, v.opts)
 			if err != nil {
 				t.Fatal(err)
@@ -152,14 +178,35 @@ func serverPairs(t *testing.T, engine schema.Engine) {
 				continue
 			}
 			live := s.read(t, db)
-			if left := diff.Compare(live, want, diff.Options{}); len(left.Changes) != 0 {
+			if left := diff.Compare(live, want, diff.Options{Engine: engine}); len(ownIndexes(engine, left)) != 0 {
 				t.Errorf("%s: after the script the database still differs:\n%s\n%s", name, left, sc)
 			}
-			if left := diff.Compare(want, live, diff.Options{}); len(left.Changes) != 0 {
+			if left := diff.Compare(want, live, diff.Options{Engine: engine}); len(ownIndexes(engine, left)) != 0 {
 				t.Errorf("%s: after the script the database has more than the script was to make:\n%s", name, left)
 			}
 		}
 	}
+}
+
+// ownIndexes zwraca zmiany bez indeksów, którymi MySQL sam zarządza: pod klucz obcy zakłada własny indeks,
+// a usuwa go, gdy skrypt doda inny na tych samych kolumnach. Schemat wyliczony z listy zmian tego nie wie.
+func ownIndexes(engine schema.Engine, res *diff.Result) []*diff.Change {
+	var out []*diff.Change
+	for _, ch := range res.Changes {
+		if engine == schema.MySQL && ch.Code == diff.IndexAdd && !ch.NewIndex.Unique {
+			backs := false
+			if t := res.New.Table(ch.Table); t != nil {
+				for _, f := range t.ForeignKeys {
+					backs = backs || schema.SameColumns(f.Columns, ch.NewIndex.Columns)
+				}
+			}
+			if backs {
+				continue
+			}
+		}
+		out = append(out, ch)
+	}
+	return out
 }
 
 // REQ: LIVE-005

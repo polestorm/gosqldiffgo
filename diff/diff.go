@@ -610,6 +610,23 @@ func NormalizeExpr(s string) string {
 				}
 			}
 			i = j - 1
+		case c == '_' && (i == 0 || !isWord(s[i-1])) && introducer(s[i:]) > 0:
+			// MySQL oddaje napisy z nazwą zestawu znaków: _utf8mb4'x'
+			i += introducer(s[i:]) - 1
+		case c == '~' && i+1 < len(s) && s[i+1] == '~':
+			// PostgreSQL oddaje like jako ~~
+			b.WriteString("like")
+			i++
+		case c == '!' && strings.HasPrefix(s[i:], "!~~"):
+			b.WriteString("notlike")
+			i += 2
+		case c == '=' && loose(s, i+1, "anyarray") > 0:
+			// PostgreSQL oddaje in (...) jako = ANY (ARRAY[...])
+			b.WriteString("in")
+			i = loose(s, i+1, "anyarray") - 1
+		case c == '<' && strings.HasPrefix(s[i:], "<>") && loose(s, i+2, "allarray") > 0:
+			b.WriteString("notin")
+			i = loose(s, i+2, "allarray") - 1
 		case c >= 'A' && c <= 'Z':
 			b.WriteByte(c + 'a' - 'A')
 		default:
@@ -617,6 +634,38 @@ func NormalizeExpr(s string) string {
 		}
 	}
 	return b.String()
+}
+
+// introducer: długość nazwy zestawu znaków stojącej tuż przed napisem (_utf8mb4'…'), zero, gdy to nie ona.
+func introducer(s string) int {
+	j := 1
+	for j < len(s) && isWord(s[j]) {
+		j++
+	}
+	if j > 1 && j < len(s) && s[j] == '\'' {
+		return j
+	}
+	return 0
+}
+
+// loose: indeks za słowem word czytanym od i z pominięciem odstępów i nawiasów; zero, gdy go tam nie ma.
+func loose(s string, i int, word string) int {
+	k := 0
+	for i < len(s) && k < len(word) {
+		c := s[i]
+		switch {
+		case c == ' ' || c == '(' || c == '[':
+		case c|0x20 == word[k]:
+			k++
+		default:
+			return 0
+		}
+		i++
+	}
+	if k < len(word) {
+		return 0
+	}
+	return i
 }
 
 func isWord(c byte) bool {

@@ -3,7 +3,9 @@
 -- note: column film.rating: the type other mpaa_rating has no counterpart in mysql and becomes text
 -- note: column film.special_features: the type other text[] has no counterpart in mysql and becomes text
 -- note: column film.fulltext: the type other tsvector has no counterpart in mysql and becomes text
+-- note: table film: the index film_fulltext_idx is not carried over, because mysql cannot index the text column fulltext without a prefix length
 -- note: column customer.create_date: the default expression ('now'::text)::date is written for postgresql and is not carried over
+-- note: table payment: the foreign key on rental_id loses ON DELETE SET NULL, because mysql does not take it on a column that is not null
 
 CREATE TABLE `actor` (
   `actor_id` INT NOT NULL AUTO_INCREMENT,
@@ -138,7 +140,6 @@ CREATE TABLE `store` (
   CONSTRAINT `store_pkey` PRIMARY KEY (`store_id`)
 );
 CREATE INDEX `idx_actor_last_name` ON `actor` (`last_name`);
-CREATE INDEX `film_fulltext_idx` ON `film` (`fulltext`);
 CREATE INDEX `idx_fk_language_id` ON `film` (`language_id`);
 CREATE INDEX `idx_fk_original_language_id` ON `film` (`original_language_id`);
 CREATE INDEX `idx_title` ON `film` (`title`);
@@ -167,7 +168,7 @@ ALTER TABLE `customer` ADD CONSTRAINT `customer_store_id_fkey` FOREIGN KEY (`sto
 ALTER TABLE `inventory` ADD CONSTRAINT `inventory_film_id_fkey` FOREIGN KEY (`film_id`) REFERENCES `film` (`film_id`) ON DELETE RESTRICT ON UPDATE CASCADE;
 ALTER TABLE `inventory` ADD CONSTRAINT `inventory_store_id_fkey` FOREIGN KEY (`store_id`) REFERENCES `store` (`store_id`) ON DELETE RESTRICT ON UPDATE CASCADE;
 ALTER TABLE `payment` ADD CONSTRAINT `payment_customer_id_fkey` FOREIGN KEY (`customer_id`) REFERENCES `customer` (`customer_id`) ON DELETE RESTRICT ON UPDATE CASCADE;
-ALTER TABLE `payment` ADD CONSTRAINT `payment_rental_id_fkey` FOREIGN KEY (`rental_id`) REFERENCES `rental` (`rental_id`) ON DELETE SET NULL ON UPDATE CASCADE;
+ALTER TABLE `payment` ADD CONSTRAINT `payment_rental_id_fkey` FOREIGN KEY (`rental_id`) REFERENCES `rental` (`rental_id`) ON UPDATE CASCADE;
 ALTER TABLE `payment` ADD CONSTRAINT `payment_staff_id_fkey` FOREIGN KEY (`staff_id`) REFERENCES `staff` (`staff_id`) ON DELETE RESTRICT ON UPDATE CASCADE;
 ALTER TABLE `rental` ADD CONSTRAINT `rental_customer_id_fkey` FOREIGN KEY (`customer_id`) REFERENCES `customer` (`customer_id`) ON DELETE RESTRICT ON UPDATE CASCADE;
 ALTER TABLE `rental` ADD CONSTRAINT `rental_inventory_id_fkey` FOREIGN KEY (`inventory_id`) REFERENCES `inventory` (`inventory_id`) ON DELETE RESTRICT ON UPDATE CASCADE;

@@ -605,6 +605,41 @@ func Resolve(s *Schema, engine Engine) (*Schema, []string) {
 			}
 		}
 		Normalize(engine, t)
+		if foreign && engine == MySQL {
+			// MySQL odrzuca klucz obcy, który ma wpisać null do kolumny not null
+			for _, f := range t.ForeignKeys {
+				for _, name := range f.Columns {
+					c := t.Column(name)
+					if c == nil || !c.NotNull {
+						continue
+					}
+					if strings.EqualFold(strings.Join(strings.Fields(f.OnDelete), " "), "set null") {
+						notes = append(notes, "table "+t.Name+": the foreign key on "+name+" loses ON DELETE SET NULL, because mysql does not take it on a column that is not null")
+						f.OnDelete = ""
+					}
+					if strings.EqualFold(strings.Join(strings.Fields(f.OnUpdate), " "), "set null") {
+						notes = append(notes, "table "+t.Name+": the foreign key on "+name+" loses ON UPDATE SET NULL, because mysql does not take it on a column that is not null")
+						f.OnUpdate = ""
+					}
+				}
+			}
+			// MySQL nie indeksuje kolumny text ani blob bez podanej długości przedrostka
+			kept := t.Indexes[:0]
+			for _, x := range t.Indexes {
+				long := ""
+				for _, name := range x.Columns {
+					if c := t.Column(name); c != nil && (strings.HasSuffix(c.Type.Native, "text") || strings.HasSuffix(c.Type.Native, "blob")) {
+						long = c.Name
+					}
+				}
+				if long != "" {
+					notes = append(notes, "table "+t.Name+": the index "+x.Name+" is not carried over, because mysql cannot index the "+t.Column(long).Type.Native+" column "+long+" without a prefix length")
+					continue
+				}
+				kept = append(kept, x)
+			}
+			t.Indexes = kept
+		}
 		if foreign && len(t.Checks) > 0 {
 			kept := t.Checks[:0]
 			for _, k := range t.Checks {

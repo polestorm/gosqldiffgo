@@ -44,3 +44,8 @@ Versions follow semantic versioning. In 0.x the API may change; an incompatible 
   by `ddl.FuzzAlter`).
 - 2026-12-23: `diff`: an old foreign key without target columns is compared by the primary key its table has in
   the new schema, also when that key changes (found by `ddl.FuzzAlter`).
+- 2026-12-23: first run on live MySQL (9.6.0) and PostgreSQL (19.0) servers, and what it found: conditions the
+  servers rewrite are recognised (`_utf8mb4'x'`, `~~` for `like`, `= ANY (ARRAY[…])` for `in`); a default MySQL
+  gives back as `(_utf8mb4'G')` is read as text; MySQL sets a default of the current moment with `MODIFY COLUMN`;
+  a schema carried over to MySQL loses indexes on `text` columns and `SET NULL` on columns that are not null,
+  with a note for each.

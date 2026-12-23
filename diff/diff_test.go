@@ -177,13 +177,26 @@ func TestEquivalences(t *testing.T) {
 		t.Errorf("equivalent schemas differ:\n%s", res)
 	}
 	// warunek przepisany przez serwer: bez CheckByName to usunięcie i dodanie
-	live := read(`create table t (id int primary key, a int, b int, constraint c check ((a = ANY (ARRAY[1, 2]))));`)
-	file := read(`create table t (id int primary key, a int, b int, constraint c check (a in (1, 2)));`)
+	live := read(`create table t (id int primary key, a int, b int, constraint c check (((a >= 1) AND (a <= 2))));`)
+	file := read(`create table t (id int primary key, a int, b int, constraint c check (a between 1 and 2));`)
 	if res := Compare(live, file, Options{}); len(res.Changes) != 2 || res.Changes[0].Code != CheckDrop || res.Changes[1].Code != CheckAdd {
 		t.Errorf("a rewritten condition:\n%s", res)
 	}
 	if res := Compare(live, file, Options{CheckByName: true}); len(res.Changes) != 0 {
 		t.Errorf("a rewritten condition with CheckByName:\n%s", res)
+	}
+	// zapisy, które serwery oddają inaczej, niż je dostały, a które rozpoznajemy
+	for _, pair := range [][2]string{
+		{"a in (1, 2)", "((a = ANY (ARRAY[1, 2])))"},
+		{"a not in (1, 2)", "((a <> ALL (ARRAY[1, 2])))"},
+		{"c like 'x%' or c is null", "((((c)::text ~~ 'x%'::text) OR (c IS NULL)))"},
+		{"c not like 'x%'", "(((c)::text !~~ 'x%'::text))"},
+		{"c in ('G','PG-13')", "((`c` in (_utf8mb4'G',_utf8mb4'PG-13')))"},
+		{"c in ('G','PG-13')", "(((c)::text = ANY ((ARRAY['G'::character varying, 'PG-13'::character varying])::text[])))"},
+	} {
+		if NormalizeExpr(pair[0]) != NormalizeExpr(pair[1]) {
+			t.Errorf("%s and %s: %s, %s", pair[0], pair[1], NormalizeExpr(pair[0]), NormalizeExpr(pair[1]))
+		}
 	}
 	// unique na innej kolejności kolumn to inne ograniczenie
 	x := read(`create table t (a int, b int, unique (a, b));`)
