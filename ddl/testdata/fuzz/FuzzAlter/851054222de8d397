@@ -1,0 +1,4 @@
+go test fuzz v1
+[]byte("CREATE TABLE line(doC INT NOT NULL,pos `NOT NULL,pArt INT()KEY,KEY(doC,pos));CREATE TABLE A(A()0())")
+[]byte("CREATE TABLE line(doC INt()KEY)")
+byte('\f')

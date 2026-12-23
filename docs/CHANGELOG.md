@@ -31,3 +31,5 @@ Versions follow semantic versioning. In 0.x the API may change; an incompatible 
 - 2026-12-23: trial in a copy of goslogicgo (`docs/trial-goslogicgo/`): its `sqldb.Create` replaced by
   `ddl.Create`, an existing SQLite database upgraded with `diff`, `ddl` and `livedb`, its script reader compared
   with `sqlread`.
+- 2026-12-23: `diff.Result.Patch` takes the spelling of a column type from the new schema when the engine sees
+  both spellings as the same type (found by the first fuzzing campaign).

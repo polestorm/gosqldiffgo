@@ -28,6 +28,21 @@ func (r *Result) Patch(allow func(*Change) bool) *schema.Schema {
 			}
 		}
 	}
+	// Zapis typu, który dla silnika znaczy to samo ("INT" i "INTEGER" w SQLite), nie jest zmianą, ale skrypt
+	// pisze kolumnę tak, jak ma ją nowy schemat, a w SQLite od zapisu zależy, czy klucz jest numerem wiersza.
+	if r.New != nil {
+		for _, t := range out.Tables {
+			nt := r.New.Table(t.Name)
+			if nt == nil {
+				continue
+			}
+			for _, c := range t.Columns {
+				if nc := nt.Column(c.Name); nc != nil && schema.SameType(r.Engine, c.Type, nc.Type) {
+					c.Type = nc.Type
+				}
+			}
+		}
+	}
 	return out
 }
 
