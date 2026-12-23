@@ -4,6 +4,9 @@ Data: 2026-12-23. gosqldiffgo: commit `c15619e`. goslogicgo: commit `7781105`, k
 tymczasowym; w repozytorium goslogicgo niczego nie zmieniono. Silnik: SQLite 3.53.3 (`modernc.org/sqlite`
 v1.56.0, w pamięci). MySQL i PostgreSQL: tylko porównanie tekstów skryptów, bez serwera.
 
+Repozytorium goslogicgo jest prywatne, więc tej próby nie da się powtórzyć z zewnątrz; żadna liczba z niej nie
+trafia do README ani do porównania z innymi narzędziami. Publiczny odpowiednik to `tools/enginetest`.
+
 ## Co sprawdzono
 
 Pliki `*.go.txt` w tym katalogu to moduł próby (`trial/` w kopii goslogicgo; rozszerzenie `.txt`, żeby nie
