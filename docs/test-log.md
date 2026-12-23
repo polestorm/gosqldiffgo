@@ -26,9 +26,6 @@ The station of the three checks above named "M4" is the owner's Mac.
 |---|---|---|---|---|---|---|---|---|---|
 | 2026-12-23 | `c15619e` | `ddl.FuzzAlter` | M5 Pro (darwin/arm64) | 01:05–01:08 | 156 s (of 80 min planned) | 6 | 0.26 | 2 000 755 | `diff.Result.Patch` kept the old spelling of a type that the engine takes as the same (`INT` and `INT()` in SQLite, where the spelling decides whether a key is the row number); the campaign of this fuzzer stopped at the finding. Fixed in the next commit, input kept in `ddl/testdata/fuzz/FuzzAlter`. |
 
-## Corpus runs
-
-No run yet.
 | 2026-12-23 | `c15619e` | `sqlread.FuzzRead` | M5 Pro (darwin/arm64) | 01:05–01:15 | 600 s (of 80 min planned) | 6 | 1.0 | 23 844 888 | a panic in the reader: a column type with an unterminated `[` at the end of `ALTER TABLE … ADD` moved past the last token. Stopped at the finding; fixed after `65c1ad2`. |
 | 2026-12-23 | `1ad91ad` | `ddl.FuzzAlter` | M5 Pro (darwin/arm64) | 01:15–01:16 | 47 s (of 40 min planned) | 12 | 0.16 | 764 371 | a foreign key that names no target columns and points to a table outside the schema compared as different from the same key with the columns named. Stopped at the finding; fixed after `65c1ad2`. |
 | 2026-12-23 | `65c1ad2` | `ddl.FuzzAlter` | M5 Pro (darwin/arm64) | 01:16–01:23 | 428 s (of 160 min planned) | 6 | 0.71 | 12 806 730 | the same foreign-key finding, another input |
@@ -38,3 +35,21 @@ None of these four runs reached its planned time, so none counts towards the 24 
 acceptance criteria. The four inputs are kept in `testdata/fuzz` of the two packages.
 
 Local check after both fixes: `ddl.FuzzAlter`, owner's Mac, 2 workers, 110 s, 287 296 executions, nothing found.
+
+Campaign of `9e737e0` (planned: 24 core hours a fuzzer, 6 workers × 240 min each, both at once):
+
+| Date | Commit | Fuzzer | Station | From–to | Wall time | Workers | Core hours | Executions | Found |
+|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-23 | `9e737e0` | `sqlread.FuzzRead` | M5 Pro (darwin/arm64) | 01:50–05:50 | 14 401 s | 6 | 24.0 | 1 749 367 570 | nothing; 2 153 new inputs in the station's cache |
+| 2026-12-23 | `9e737e0` | `ddl.FuzzAlter` | M5 Pro (darwin/arm64) | 01:50–02:02 | 740 s (of 240 min planned) | 6 | 1.2 | 30 838 664 | an old foreign key that names no target columns and points to a table the new schema adds was taken as the same key as one that names other columns than that table's primary key; once the table exists the two differ. Stopped at the finding; fixed in the next commit (the old key's unknown target is now read from the new schema), input kept as `ddl/testdata/fuzz/FuzzAlter/52a381b6e928ea57`. |
+
+`sqlread.FuzzRead` is the first run that reached its planned time: 24 core hours on the reader as it stands in
+`9e737e0`. `ddl.FuzzAlter` has no completed run yet. The fix that followed changes package `diff` only; the
+reader is unchanged, but both fuzzers are submitted again on the fixed commit so that the numbers of a release
+come from one commit.
+
+Local check after the fix: `ddl.FuzzAlter`, owner's Mac, 2 workers, 100 s, 120 681 executions, nothing found.
+
+## Corpus runs
+
+No run yet.

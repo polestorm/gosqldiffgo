@@ -1,0 +1,4 @@
+go test fuzz v1
+[]byte("CREATE TABLE ChiCken(egg_id REFERENCES egg)")
+[]byte("CREATE TABLE ChiCken(egg_id REFERENCES egg(A));CREATE TABLE egg(B KEY )")
+byte('\x00')

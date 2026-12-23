@@ -38,3 +38,5 @@ Versions follow semantic versioning. In 0.x the API may change; an incompatible 
 - 2026-12-23: two fixes from fuzzing: the reader no longer panics on a column type with an unterminated `[`;
   a foreign key that names no target columns and whose target cannot be resolved is the same key as one that
   names them.
+- 2026-12-23: `diff`: an old foreign key without target columns whose table only the new schema defines is
+  compared by the primary key that table gets (found by `ddl.FuzzAlter`).
