@@ -20,6 +20,13 @@ Releases, fuzzing campaigns and corpus runs, one entry each. Entries are added, 
   code: `sqlread.FuzzRead` at `9e737e0` and `306a2a3`, `ddl.FuzzAlter` at `44d32ba`. The result of the
   running campaign is added below when it ends; a finding is fixed in v0.1.1.
 - Comparison with other tools: [comparison-raw.txt](comparison-raw.txt), measured at `fb09bdf`.
+- Added 2026-12-23 after the tag: the campaign on `46d44fe` reached its planned time without a finding, so the
+  released code has the 24 core hours a fuzzer that criterion K7 asks for. No new inputs to take.
+
+  | Date | Commit | Fuzzer | Station | From–to | Wall time | Workers | Core hours | Executions | Found |
+  |---|---|---|---|---|---|---|---|---|---|
+  | 2026-12-23 | `46d44fe` | `ddl.FuzzAlter` | P16 (linux/amd64, i9-13980HX) | 09:15–15:15 | 21 600 s | 8 (of 16 in the campaign) | 24.0 | 825 370 925 | nothing |
+  | 2026-12-23 | `46d44fe` | `sqlread.FuzzRead` | P16 (linux/amd64, i9-13980HX) | 09:15–15:15 | 21 600 s | 8 (of 16 in the campaign) | 24.0 | 1 184 430 245 | nothing |
 
 ## Fuzzing
 

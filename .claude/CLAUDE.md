@@ -6,7 +6,8 @@ z `~/.claude/CLAUDE.md` (nie powtarzamy ich tutaj).
 
 - Sesja: „SQLDIFF”. Katalog przygotowała 2026-12-23 sesja SLOGIC na zlecenie właściciela.
 - Stan (2026-12-23): wydane **v0.1.0** (podpisany tag; właściciel zdecydował wydać przed końcem kampanii
-  fuzzingu na kandydacie, znalezisko to v0.1.1: `docs/test-log.md`). Etapy 0–10 z `docs/roadmap.md` zrobione. Pakiety `schema`,
+  fuzzingu na kandydacie; kampania skończyła się tego samego dnia bez znalezisk, 24 h rdzenia na fuzzer:
+  `docs/test-log.md`). Etapy 0–10 z `docs/roadmap.md` zrobione. Pakiety `schema`,
   `sqlread`, `diff`, `ddl`, `livedb`, `report`; moduły `cmd/sqldiff`, `tools/enginetest`, `tools/xsdcheck`.
   Dowód na silniku: SQLite 3.53.3, a od zgody właściciela z 2026-12-23 także lokalny MySQL 9.6.0
   i PostgreSQL 19.0 (`SQLDIFF_TEST_MYSQL='root@tcp(127.0.0.1:3306)/'`,

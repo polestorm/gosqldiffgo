@@ -135,8 +135,8 @@ Version v0.1.0 (2026-12-23), the first release; the tag is signed. In 0.x the AP
 - The collation of a column is compared; comments, `CHARACTER SET`, `ON UPDATE` and table options are kept when
   a column or a table is rewritten but a change of them alone is not reported, so they cannot be removed with
   this library.
-- Fuzzing: v0.1.0 was tagged while the campaign on its code was still running (the owner's decision; a finding
-  becomes v0.1.1). Earlier commits had 24 core hours a fuzzer without a finding.
+- Fuzzing: the code of v0.1.0 has 24 core hours for each of the two fuzzers without a finding (6 h of wall
+  time on linux/amd64, finished after the tag was made).
   [docs/test-log.md](docs/test-log.md) has every campaign and what it found.
 
 ## The test corpus
