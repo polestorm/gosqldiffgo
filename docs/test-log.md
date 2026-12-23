@@ -99,6 +99,16 @@ This is the first completed run of `ddl.FuzzAlter`. The code changed after both 
 SQLite version option, the collation of a column), so these runs do not count for the release candidate; the
 campaign on `46d44fe` (P16) does.
 
+A campaign on `1f1b48f` (queued before the collation of a column was added) also reached its planned time:
+
+| Date | Commit | Fuzzer | Station | From–to | Wall time | Workers | Core hours | Executions | Found |
+|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-23 | `1f1b48f` | `sqlread.FuzzRead` | M5 Pro (darwin/arm64) | 09:55–13:55 | 14 401 s | 6 | 24.0 | 1 578 469 841 | nothing |
+| 2026-12-23 | `1f1b48f` | `ddl.FuzzAlter` | M5 Pro (darwin/arm64) | 09:55–13:55 | 14 401 s | 6 | 24.0 | 1 114 417 804 | nothing |
+
+The library code of `1f1b48f` differs from the released one (`46d44fe`) by the collation of a column, so this
+run does not count for v0.1.0 either. No new inputs to take.
+
 ## Corpus runs
 
 No run yet.
