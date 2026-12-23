@@ -5,8 +5,14 @@ innych narzędzi. Projekt rodziny go*go, przeznaczony do publikacji: obowiązuj�
 z `~/.claude/CLAUDE.md` (nie powtarzamy ich tutaj).
 
 - Sesja: „SQLDIFF”. Katalog przygotowała 2026-12-23 sesja SLOGIC na zlecenie właściciela.
-- Stan: szkielet i dokumenty, kodu jeszcze nie ma. Zacznij od `docs/adr/0001-scope-and-acceptance.md`,
-  `docs/roadmap.md`, `docs/adr/open-questions.md`, `docs/provenance.md`.
+- Stan (2026-12-23): etapy 0–9 z `docs/roadmap.md` zrobione, commity lokalne, bez tagu. Pakiety `schema`,
+  `sqlread`, `diff`, `ddl`, `livedb`, `report`; moduły `cmd/sqldiff`, `tools/enginetest`, `tools/xsdcheck`.
+  Dowód na silniku jest tylko dla SQLite; MySQL i PostgreSQL nie były uruchomione na serwerze (testy czekają
+  na `SQLDIFF_TEST_MYSQL` / `SQLDIFF_TEST_POSTGRES` i zgodę właściciela). Etap 10 czeka na właściciela.
+  Zacznij od `docs/roadmap.md`, `docs/adr/0002-library-design.md`, `docs/adr/open-questions.md`,
+  `docs/testing.md`, `docs/test-log.md`.
+- Testy modułów pobocznych: `cd tools/enginetest && GOPROXY=off go test .`, tak samo `tools/xsdcheck`
+  i `cmd/sqldiff`. Wzorce odświeża `go test ./... -update` w module głównym.
 - Biblioteka jest niezależna od sform i slogic (ADR 0001 pkt 1). Sąsiedzi: `../goslogicgo` (sesja SLOGIC,
   pierwszy odbiorca; jej pakiety `sqlimport`, `schema`, `sqldb` to punkt wyjścia i wolno je czytać oraz
   kopiować, bo to nasz własny kod), `../gostudiogo` (sesja STUDIO), `../gosformgo` (sesja SFORM). Cudzych

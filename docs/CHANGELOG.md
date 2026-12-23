@@ -33,3 +33,5 @@ Versions follow semantic versioning. In 0.x the API may change; an incompatible 
   with `sqlread`.
 - 2026-12-23: `diff.Result.Patch` takes the spelling of a column type from the new schema when the engine sees
   both spellings as the same type (found by the first fuzzing campaign).
+- 2026-12-23: README in the layout of the family, with a table of features (no numbers, no comparison yet) and
+  a runnable example in package `ddl`.

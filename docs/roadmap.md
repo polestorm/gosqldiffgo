@@ -1,6 +1,6 @@
 # Plan
 
-Stan na 2026-12-23. Etapy są ułożone tak, żeby po każdym było coś, co działa i ma testy. Po etapie: wiersz
+Stan na 2026-12-23 (etapy 0–9 zrobione; 10 czeka na właściciela). Etapy są ułożone tak, żeby po każdym było coś, co działa i ma testy. Po etapie: wiersz
 w `docs/testing.md`, kolumna „Stan” tutaj, wpis w `docs/CHANGELOG.md`, commit.
 
 | # | Etap | Wynik | Stan |
