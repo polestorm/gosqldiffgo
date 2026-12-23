@@ -69,6 +69,17 @@ Campaign of `668181e` (`ddl.FuzzAlter` alone, 6 workers × 240 min planned):
 
 Local check after the fix: `ddl.FuzzAlter`, owner's Mac, 2 workers, 110 s, 255 255 executions, nothing found.
 
+Runs that reached their planned time on commits before the server tests (2026-12-23):
+
+| Date | Commit | Fuzzer | Station | From–to | Wall time | Workers | Core hours | Executions | Found |
+|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-23 | `306a2a3` | `sqlread.FuzzRead` | M5 Pro (darwin/arm64) | 05:55–09:55 | 14 400 s | 6 | 24.0 | 1 743 556 808 | nothing |
+| 2026-12-23 | `44d32ba` | `ddl.FuzzAlter` | M6 (darwin/arm64) | 06:32–10:32 | 14 401 s | 6 | 24.0 | 1 387 617 616 | nothing |
+
+This is the first completed run of `ddl.FuzzAlter`. The code changed after both commits (the server tests, the
+SQLite version option, the collation of a column), so these runs do not count for the release candidate; the
+campaign on `46d44fe` (P16) does.
+
 ## Corpus runs
 
 No run yet.
