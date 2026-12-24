@@ -28,6 +28,25 @@ Releases, fuzzing campaigns and corpus runs, one entry each. Entries are added, 
   | 2026-12-23 | `46d44fe` | `ddl.FuzzAlter` | P16 (linux/amd64, i9-13980HX) | 09:15–15:15 | 21 600 s | 8 (of 16 in the campaign) | 24.0 | 825 370 925 | nothing |
   | 2026-12-23 | `46d44fe` | `sqlread.FuzzRead` | P16 (linux/amd64, i9-13980HX) | 09:15–15:15 | 21 600 s | 8 (of 16 in the campaign) | 24.0 | 1 184 430 245 | nothing |
 
+### v0.1.1, 2026-12-24
+
+- Library code as in commit `d969a2e`: v0.1.0 plus one fix in `sqlread` (a doubled quote inside a quoted name,
+  reported by goslogicgo). The commit with the tag changes only documents. Dependencies as in v0.1.0.
+- Tests at the tag: `go test ./...` in the main module and in `cmd/sqldiff`, `tools/xsdcheck`, `tools/enginetest`
+  (SQLite 3.53.3, MySQL 9.6.0, PostgreSQL 19.0, all local), Go 1.26.6 darwin/arm64. GitHub Actions on
+  `d969a2e`: Linux, macOS and Windows, Go 1.26 and stable, all pass (the server tests skip there).
+- Fuzzing on the released code, nothing found, no new inputs to take:
+
+  | Date | Commit | Fuzzer | Station | From–to | Wall time | Workers | Core hours | Executions | Found |
+  |---|---|---|---|---|---|---|---|---|---|
+  | 2026-12-24 | `d969a2e` | `sqlread.FuzzRead` | M5 Pro (darwin/arm64) | 14:26–18:26 | 14 401 s | 6 | 24.0 | 1 586 477 187 | nothing |
+  | 2026-12-24 | `d969a2e` | `ddl.FuzzAlter` | M5 Pro (darwin/arm64) | 14:26–18:26 | 14 401 s | 6 | 24.0 | 1 132 705 886 | nothing |
+
+  Local check before the campaign: `sqlread.FuzzRead`, owner's Mac, 2 workers, 60 s, 395 225 executions,
+  nothing found (with `-fuzzminimizetime 2s`: without it the run spends its time minimising new inputs).
+- Comparison with other tools: not repeated; [comparison-raw.txt](comparison-raw.txt) was measured at `fb09bdf`
+  and the fix does not touch any script of the comparison corpus.
+
 ## Fuzzing
 
 Rules: campaigns run on the family's fuzzing stations through `fuzzboard submit`; time is counted in core

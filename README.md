@@ -119,7 +119,7 @@ The codes of errors, notes and changes are listed in [docs/errors.md](docs/error
 
 ## Status
 
-Version v0.1.0 (2026-12-23), the first release; the tag is signed. In 0.x the API may still change.
+Version v0.1.1 (2026-12-24); the tags are signed. In 0.x the API may still change.
 
 - Proven on real engines: SQLite 3.53.3, MySQL 9.6.0 and PostgreSQL 19.0 (one local server each). Every pair
   of the test corpus is created, changed by the generated script, read back and compared, with and without
@@ -135,8 +135,8 @@ Version v0.1.0 (2026-12-23), the first release; the tag is signed. In 0.x the AP
 - The collation of a column is compared; comments, `CHARACTER SET`, `ON UPDATE` and table options are kept when
   a column or a table is rewritten but a change of them alone is not reported, so they cannot be removed with
   this library.
-- Fuzzing: the code of v0.1.0 has 24 core hours for each of the two fuzzers without a finding (6 h of wall
-  time on linux/amd64, finished after the tag was made).
+- Fuzzing: the code of v0.1.1 has 24 core hours for each of the two fuzzers without a finding (4 h of wall
+  time, six workers each); v0.1.0 had the same on linux/amd64.
   [docs/test-log.md](docs/test-log.md) has every campaign and what it found.
 
 ## The test corpus

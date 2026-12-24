@@ -5,6 +5,12 @@ Versions follow semantic versioning. In 0.x the API may change; an incompatible 
 
 ## Unreleased
 
+Nothing yet.
+
+## v0.1.1 (2026-12-24)
+
+One fix in the reader. The tag is signed.
+
 - 2026-12-24: fixed in `sqlread`: a quoted name with a doubled quote inside (`"a""b"`, `` `c``d` ``) was cut at
   the first of the two, so the column `a"b` was read as a column `a` of an unknown type `b`. The name is now read
   whole, wherever a name stands (table, column, index, key, reference). Reported by goslogicgo. Checked on

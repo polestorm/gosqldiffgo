@@ -5,7 +5,8 @@ innych narzędzi. Projekt rodziny go*go, przeznaczony do publikacji: obowiązuj�
 z `~/.claude/CLAUDE.md` (nie powtarzamy ich tutaj).
 
 - Sesja: „SQLDIFF”. Katalog przygotowała 2026-12-23 sesja SLOGIC na zlecenie właściciela.
-- Stan (2026-12-23): wydane **v0.1.0** (podpisany tag; właściciel zdecydował wydać przed końcem kampanii
+- Stan (2026-12-24): wydane **v0.1.1** (poprawka czytnika: podwojony cudzysłów w nazwie; 24 h rdzenia na
+  fuzzer na kodzie tagu). Wcześniej **v0.1.0** (podpisany tag; właściciel zdecydował wydać przed końcem kampanii
   fuzzingu na kandydacie; kampania skończyła się tego samego dnia bez znalezisk, 24 h rdzenia na fuzzer:
   `docs/test-log.md`). Etapy 0–10 z `docs/roadmap.md` zrobione. Pakiety `schema`,
   `sqlread`, `diff`, `ddl`, `livedb`, `report`; moduły `cmd/sqldiff`, `tools/enginetest`, `tools/xsdcheck`.
