@@ -137,15 +137,31 @@ func (s *scanner) statement() ([]token, bool) {
 			if c == '[' {
 				closing = ']'
 			}
+			// Podwojony znak zamykający wewnątrz nazwy to jeden taki znak ("a""b" to nazwa a"b, `c``d` to c`d);
+			// nawias kwadratowy SQLite tego nie zna.
 			limit := min(len(src), i+1+maxName)
-			end := strings.IndexByte(src[i+1:limit], closing)
-			if end <= 0 || strings.Contains(src[i+1:i+1+end], "\n") {
+			var b strings.Builder
+			j, closed := i+1, false
+			for j < limit && src[j] != '\n' {
+				if src[j] == closing {
+					if closing != ']' && j+1 < limit && src[j+1] == closing {
+						b.WriteByte(closing)
+						j += 2
+						continue
+					}
+					closed = true
+					break
+				}
+				b.WriteByte(src[j])
+				j++
+			}
+			if !closed || b.Len() == 0 {
 				emit('p', string(c), at, i, i+1)
 				s.i++
 				break
 			}
-			emit('q', src[i+1:i+1+end], at, i, i+end+2)
-			s.i = i + end + 2
+			emit('q', b.String(), at, i, j+1)
+			s.i = j + 1
 		case c == '$' && s.engine != schema.MySQL && dollarRe.MatchString(src[i:min(len(src), i+80)]):
 			tag := dollarRe.FindString(src[i:min(len(src), i+80)])
 			end := strings.Index(src[i+len(tag):], tag)

@@ -429,6 +429,7 @@ func FuzzRead(f *testing.F) {
 	f.Add([]byte("create table t (a int primary key, b text default 'x' references u(a) on delete cascade, check (a>0));"), uint8(1))
 	f.Add([]byte("create table t ([a] int, `b` int, \"c\" int); create unique index x on t (a) where a > 0; alter table t add d int;"), uint8(2))
 	f.Add([]byte("DELIMITER //\ncreate trigger t begin end//"), uint8(2))
+	f.Add([]byte("create table \"t\"\"x\" (\"a\"\"b\" int, `c``d` int, check (\"a\"\"b\" > 0)); create index \"i\"\"\" on \"t\"\"x\" (\"a\"\"b\");"), uint8(1))
 	f.Add([]byte("copy t from stdin;\n1\n\\.\n$a$ x $a$ [[[[ ((((("), uint8(3))
 	f.Fuzz(func(t *testing.T, src []byte, which uint8) {
 		engine := append([]schema.Engine{""}, schema.Engines...)[int(which)%4]
@@ -445,4 +446,51 @@ func FuzzRead(f *testing.F) {
 			t.Fatal("two runs differ")
 		}
 	})
+}
+
+// TestQuotedNames: podwojony znak cudzysłowu wewnątrz nazwy to jeden znak nazwy, w każdym miejscu, w którym
+// stoi nazwa (zgłoszenie goslogicgo z 2026-12-24: "a""b" było czytane jako kolumna a typu b).
+// REQ: READ-003
+func TestQuotedNames(t *testing.T) {
+	for _, c := range []struct {
+		engine schema.Engine
+		src    string
+		table  string
+		column string
+	}{
+		{schema.PostgreSQL, `CREATE TABLE "t""x" (id integer PRIMARY KEY, "a""b" integer, c integer, CHECK ("a""b" > 0));
+CREATE TABLE u (id integer PRIMARY KEY, r integer REFERENCES "t""x" (id), UNIQUE (r));
+CREATE INDEX "i""x" ON "t""x" ("a""b");`, `t"x`, `a"b`},
+		{schema.SQLite, `CREATE TABLE "t""x" (id integer PRIMARY KEY, "a""b" integer, c integer, CHECK ("a""b" > 0));
+CREATE TABLE u (id integer PRIMARY KEY, r integer REFERENCES "t""x" (id), UNIQUE (r));
+CREATE INDEX "i""x" ON "t""x" ("a""b");`, `t"x`, `a"b`},
+		{schema.SQLite, "CREATE TABLE `t``x` (id integer PRIMARY KEY, `a``b` integer, c integer, CHECK (`a``b` > 0));\n" +
+			"CREATE TABLE u (id integer PRIMARY KEY, r integer REFERENCES `t``x` (id), UNIQUE (r));\n" +
+			"CREATE INDEX `i``x` ON `t``x` (`a``b`);", "t`x", "a`b"},
+		{schema.MySQL, "CREATE TABLE `t``x` (id int PRIMARY KEY, `a``b` int, c int, CHECK (`a``b` > 0));\n" +
+			"CREATE TABLE u (id int PRIMARY KEY, r int, UNIQUE (r), FOREIGN KEY (r) REFERENCES `t``x` (id));\n" +
+			"CREATE INDEX `i``x` ON `t``x` (`a``b`);", "t`x", "a`b"},
+	} {
+		res, err := Read([]byte(c.src), Options{Engine: c.engine})
+		if err != nil {
+			t.Fatalf("%s: %v", c.engine, err)
+		}
+		for _, n := range res.Warnings() {
+			t.Errorf("%s: %s", c.engine, n.Text)
+		}
+		tab := res.Schema.Table(c.table)
+		if tab == nil {
+			t.Fatalf("%s: no table %s in\n%s", c.engine, c.table, res.Schema)
+		}
+		if len(tab.Columns) != 3 || tab.Columns[1].Name != c.column || tab.Columns[1].Type.Kind != schema.Integer {
+			t.Errorf("%s: columns read as\n%s", c.engine, res.Schema)
+		}
+		if len(tab.Indexes) != 1 || tab.Indexes[0].Name != c.table[:0]+"i"+c.table[1:] || len(tab.Indexes[0].Columns) != 1 || tab.Indexes[0].Columns[0] != c.column {
+			t.Errorf("%s: index read as\n%s", c.engine, res.Schema)
+		}
+		u := res.Schema.Table("u")
+		if u == nil || len(u.ForeignKeys) != 1 || u.ForeignKeys[0].RefTable != c.table {
+			t.Errorf("%s: foreign key read as\n%s", c.engine, res.Schema)
+		}
+	}
 }
